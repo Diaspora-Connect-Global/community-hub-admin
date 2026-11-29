@@ -1,14 +1,7 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
+# Admin console: keep it out of search results.
+# Every response also carries "noindex" (X-Robots-Tag header + robots meta tag).
+# Crawling stays open on purpose: a search engine has to fetch a page to see its
+# noindex and drop it. A Disallow here would hide the noindex and could leave
+# already-listed URLs in results.
 User-agent: *
 Allow: /
