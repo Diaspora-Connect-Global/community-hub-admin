@@ -134,7 +134,7 @@ export default function Login() {
           {/* Logo */}
           <div className="text-center">
             {/* The logo carries the wordmark; the heading stays for screen readers. */}
-            <img src={diaspoplugLogo} alt="" className="mx-auto mb-1 h-32 w-auto" />
+            <img src={diaspoplugLogo} alt="" className="mx-auto mb-1 h-32 w-auto dark:rounded-2xl dark:bg-white dark:p-2" />
             <h1 className="sr-only">DiaspoPlug</h1>
             <p className="text-sm text-muted-foreground">Admin Portal</p>
           </div>
