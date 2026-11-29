@@ -15,6 +15,7 @@ import {
   type SetPasswordApi,
   type SetPasswordErrorKey,
 } from "@/lib/setPassword";
+import diaspoplugLogo from "@/assets/diaspoplug-logo.svg";
 
 const api: SetPasswordApi = {
   forgotPassword: forgotPasswordMutation,
@@ -88,6 +89,7 @@ export default function SetPassword() {
   return (
     <main className="min-h-screen flex items-center justify-center p-6 bg-background">
       <div className="w-full max-w-md space-y-6">
+        <img src={diaspoplugLogo} alt="DiaspoPlug" className="mx-auto h-28 w-auto" />
         <Card className="border-border">
           <CardHeader className="space-y-1">
             <CardTitle className="text-xl" role="heading" aria-level={1}>
