@@ -3,7 +3,7 @@
 # Cloud Run injects PORT (default 8080); nginx listens on 8080.
 
 # ---- build stage ----
-FROM node:22-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 
 # Vite inlines these at BUILD time. All three are PUBLIC values
@@ -22,7 +22,7 @@ COPY . .
 RUN npm run build
 
 # ---- runtime stage ----
-FROM nginx:1.27-alpine
+FROM nginx:1.30-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
