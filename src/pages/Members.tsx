@@ -11,6 +11,11 @@ import { useMembersData } from "@/hooks/useMembersData";
 import { useMemberActions } from "@/hooks/useMemberActions";
 import { JoinPolicyBanner } from "@/components/JoinPolicyBanner";
 import { getCommunity } from "@/services/graphql/community/queries";
+import { MessageMembersDialog } from "@/pages/members/MessageMembersDialog";
+import { SentMessagesList } from "@/pages/members/SentMessagesList";
+import { useMemberAnnouncements } from "@/hooks/useMemberAnnouncements";
+import { Button } from "@/components/ui/button";
+import { Megaphone } from "lucide-react";
 import { getAssociation } from "@/services/graphql/associations/queries";
 
 /** Map a raw backend join-policy string onto the JoinPolicyBanner's vocabulary. */
@@ -35,6 +40,8 @@ export default function Members() {
   const [joinPolicy, setJoinPolicy] = useState<"OPEN" | "APPROVAL" | "INVITE_ONLY" | "PAID" | null>(null);
 
   const data = useMembersData({ scopeId, entityType });
+  const [messageOpen, setMessageOpen] = useState(false);
+  const announcements = useMemberAnnouncements(entityType, scopeId);
 
   useEffect(() => {
     if (!scopeId) return;
@@ -71,11 +78,19 @@ export default function Members() {
           <h1 className="text-2xl font-display font-bold text-foreground">{t("members.title")}</h1>
           <p className="text-muted-foreground mt-1">{t("members.subtitle")}</p>
         </div>
-        {data.totalMembers > 0 && (
-          <Badge variant="secondary" className="text-sm px-3 py-1">
-            {data.totalMembers.toLocaleString()} total
-          </Badge>
-        )}
+        <div className="flex items-center gap-3">
+          {data.totalMembers > 0 && (
+            <Badge variant="secondary" className="text-sm px-3 py-1">
+              {data.totalMembers.toLocaleString()} total
+            </Badge>
+          )}
+          {scopeId && (
+            <Button onClick={() => setMessageOpen(true)}>
+              <Megaphone className="mr-2 h-4 w-4" aria-hidden="true" />
+              {t("memberAnnouncements.button")}
+            </Button>
+          )}
+        </div>
       </div>
 
       {joinPolicy && (
@@ -112,6 +127,17 @@ export default function Members() {
             onUnban={actions.handleUnban}
             onOpenRemoveDialog={actions.openRemoveDialog}
           />
+          {scopeId && (
+            <SentMessagesList
+              items={announcements.items}
+              loading={announcements.loading}
+              loadingMore={announcements.loadingMore}
+              hasMore={announcements.nextCursor !== null}
+              errorKey={announcements.errorKey}
+              onLoadMore={() => void announcements.loadMore()}
+              onRetry={() => void announcements.refresh()}
+            />
+          )}
         </div>
       ) : (
         <div className="space-y-4">
@@ -126,6 +152,16 @@ export default function Members() {
             onLoadMore={data.loadMorePending}
           />
         </div>
+      )}
+
+      {scopeId && (
+        <MessageMembersDialog
+          open={messageOpen}
+          onOpenChange={setMessageOpen}
+          ownerType={entityType}
+          ownerId={scopeId}
+          onSent={() => void announcements.refresh()}
+        />
       )}
 
       <MemberModals
