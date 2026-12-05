@@ -42,6 +42,11 @@ export default function Members() {
   const data = useMembersData({ scopeId, entityType });
   const [messageOpen, setMessageOpen] = useState(false);
   const announcements = useMemberAnnouncements(entityType, scopeId);
+  // The gateway decides who may message members (staff role, `registries.manage`, or an admin membership the
+  // console cannot see). When it refuses the sent-messages list, hide the button and the list instead of
+  // showing a permission error on every visit.
+  const canMessageMembers =
+    !!scopeId && announcements.errorKey !== "memberAnnouncements.errors.MEMBER_ANNOUNCEMENT_NOT_ALLOWED";
 
   useEffect(() => {
     if (!scopeId) return;
@@ -84,7 +89,7 @@ export default function Members() {
               {data.totalMembers.toLocaleString()} total
             </Badge>
           )}
-          {scopeId && (
+          {canMessageMembers && (
             <Button onClick={() => setMessageOpen(true)}>
               <Megaphone className="mr-2 h-4 w-4" aria-hidden="true" />
               {t("memberAnnouncements.button")}
@@ -127,7 +132,7 @@ export default function Members() {
             onUnban={actions.handleUnban}
             onOpenRemoveDialog={actions.openRemoveDialog}
           />
-          {scopeId && (
+          {canMessageMembers && (
             <SentMessagesList
               items={announcements.items}
               loading={announcements.loading}
@@ -154,7 +159,7 @@ export default function Members() {
         </div>
       )}
 
-      {scopeId && (
+      {canMessageMembers && scopeId && (
         <MessageMembersDialog
           open={messageOpen}
           onOpenChange={setMessageOpen}
