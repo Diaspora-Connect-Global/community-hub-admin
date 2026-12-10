@@ -24,6 +24,7 @@
   },
   "navSection": {
     "menu": "Hoofdmenu",
+    "openMenu": "Hoofdmenu openen",
     "content": "Inhoud",
     "people": "Mensen",
     "memberServices": "Ledendiensten",

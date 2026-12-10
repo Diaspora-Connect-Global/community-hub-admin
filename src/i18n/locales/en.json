@@ -24,6 +24,7 @@
   },
   "navSection": {
     "menu": "Main menu",
+    "openMenu": "Open main menu",
     "content": "Content",
     "people": "People",
     "memberServices": "Member services",

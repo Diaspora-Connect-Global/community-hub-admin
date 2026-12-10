@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
@@ -135,8 +134,18 @@ const quickActions = [
   { label: "New Event", icon: CalendarPlus, action: "event", path: "/events", permission: "events.manage" },
 ];
 
-export function AdminSidebar() {
-  const [collapsed, setCollapsed] = useState(false);
+interface SidebarContentProps {
+  collapsed?: boolean;
+  onToggleCollapse?: (next: boolean) => void;
+  /** Called when a nav link or quick action is used (closes the mobile drawer). */
+  onNavigate?: () => void;
+  /** The mobile drawer has its own close button, so it hides the collapse chevron. */
+  hideCollapseToggle?: boolean;
+}
+
+/** The sidebar body, shared by the desktop `<aside>` and the mobile Sheet drawer so the nav lives in one place. */
+function SidebarContent({ collapsed = false, onToggleCollapse, onNavigate, hideCollapseToggle }: SidebarContentProps) {
+  const setCollapsed = (v: boolean) => onToggleCollapse?.(v);
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -179,15 +188,11 @@ export function AdminSidebar() {
 
   const handleQuickAction = (action: typeof quickActions[0]) => {
     navigate(action.path, { state: { openCreate: true } });
+    onNavigate?.();
   };
 
   return (
-    <aside
-      className={cn(
-        "fixed left-0 top-0 z-40 h-screen bg-card border-r border-border transition-all duration-300 flex flex-col",
-        collapsed ? "w-16" : "w-64"
-      )}
-    >
+    <>
       {/* Logo */}
       <div className="h-16 flex items-center justify-between px-4 border-b border-border">
         {!collapsed && (
@@ -203,7 +208,7 @@ export function AdminSidebar() {
           variant="ghost"
           size="icon"
           onClick={() => setCollapsed(!collapsed)}
-          className={cn("h-8 w-8 text-muted-foreground hover:text-foreground", collapsed && "hidden")}
+          className={cn("h-8 w-8 text-muted-foreground hover:text-foreground", (collapsed || hideCollapseToggle) && "hidden")}
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
@@ -249,6 +254,7 @@ export function AdminSidebar() {
                 const NavItem = (
                   <Link
                     to={item.path}
+                    onClick={onNavigate}
                     aria-current={isActive ? "page" : undefined}
                     aria-label={collapsed ? label : undefined}
                     className={cn(
@@ -310,6 +316,34 @@ export function AdminSidebar() {
           </div>
         </div>
       )}
+    </>
+  );
+}
+
+interface AdminSidebarProps {
+  collapsed?: boolean;
+  onToggleCollapse?: (next: boolean) => void;
+}
+
+/** Fixed sidebar for desktop (md and up). Below md the layout shows the same content in a Sheet drawer. */
+export function AdminSidebar({ collapsed = false, onToggleCollapse }: AdminSidebarProps) {
+  return (
+    <aside
+      className={cn(
+        "fixed left-0 top-0 z-40 h-screen bg-card border-r border-border transition-all duration-300 hidden md:flex flex-col",
+        collapsed ? "w-16" : "w-64"
+      )}
+    >
+      <SidebarContent collapsed={collapsed} onToggleCollapse={onToggleCollapse} />
     </aside>
+  );
+}
+
+/** Sidebar body for the mobile drawer (never collapsed; closes on navigate). */
+export function AdminSidebarMobile({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <div className="flex h-full flex-col bg-card">
+      <SidebarContent onNavigate={onNavigate} hideCollapseToggle />
+    </div>
   );
 }

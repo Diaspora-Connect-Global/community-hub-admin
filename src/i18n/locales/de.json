@@ -24,6 +24,7 @@
   },
   "navSection": {
     "menu": "Hauptmenü",
+    "openMenu": "Hauptmenü öffnen",
     "content": "Inhalte",
     "people": "Personen",
     "memberServices": "Mitgliederservices",
