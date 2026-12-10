@@ -145,9 +145,9 @@ export default function Events() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">{t("events.title")}</h1>
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">{t("events.title")}</h1>
           <p className="text-muted-foreground mt-1">{t("events.subtitle")}</p>
         </div>
         <Button variant="outline" onClick={() => setCreateModalOpen(true)}>
@@ -156,7 +156,7 @@ export default function Events() {
       </div>
 
       <Tabs defaultValue="events" className="w-full">
-        <TabsList>
+        <TabsList className="h-auto flex-wrap justify-start">
           <TabsTrigger value="events">Events</TabsTrigger>
           <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
         </TabsList>

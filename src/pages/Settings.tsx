@@ -473,12 +473,12 @@ export default function Settings() {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">{t("settings.title")}</h1>
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">{t("settings.title")}</h1>
           <p className="text-muted-foreground mt-1">{t("settings.subtitle")}</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" onClick={handleCancel} disabled={saving}>
             <X className="h-4 w-4 mr-2" />
             {t("common.cancel")}
@@ -590,7 +590,7 @@ export default function Settings() {
               </SelectContent>
             </Select>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
                 <Label>{t("settings.basicInfo.postModeration")} *</Label>

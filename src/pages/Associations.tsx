@@ -645,14 +645,14 @@ export default function Associations() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">Associations</h1>
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">Associations</h1>
           <p className="text-muted-foreground">
             {scopeType === "ASSOCIATION"
               ? "Manage the association scoped to your admin account."
               : `Manage associations linked to ${currentCommunityName}.`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {canLinkCommunity && (
             <Button variant="outline" onClick={() => setLinkOpen(true)}>
               <Link2 className="mr-2 h-4 w-4" />
@@ -672,8 +672,8 @@ export default function Associations() {
         <AssociationLinkRequests communityId={scopeId} onLinked={fetchAssociations} />
       )}
 
-      <div className="flex items-center gap-4">
-        <div className="relative max-w-md flex-1">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="relative sm:max-w-md sm:flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="pl-10"
@@ -831,7 +831,7 @@ export default function Associations() {
                 placeholder="Describe the association..."
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Association Type *</Label>
                 <Select
@@ -891,7 +891,7 @@ export default function Associations() {
                   <UserPlus className="h-4 w-4" />
                   Optional Association Admin Account
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>Admin Email</Label>
                     <Input
@@ -948,7 +948,7 @@ export default function Associations() {
                 onChange={(e) => setEditForm((prev) => ({ ...prev, description: e.target.value }))}
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Join Policy</Label>
                 <Select
@@ -1025,7 +1025,7 @@ export default function Associations() {
             </div>
           ) : (
             <Tabs defaultValue="overview" className="flex flex-col gap-4">
-              <TabsList className="grid grid-cols-4">
+              <TabsList className="grid h-auto grid-cols-2 sm:grid-cols-4">
                 <TabsTrigger value="overview">Overview</TabsTrigger>
                 <TabsTrigger value="members">Members</TabsTrigger>
                 <TabsTrigger value="requests">Pending Requests</TabsTrigger>
@@ -1038,7 +1038,7 @@ export default function Associations() {
                   <Card><CardContent className="pt-6"><p className="text-2xl font-bold">{detailStats?.activeMembers ?? detailMembers.length}</p><p className="text-sm text-muted-foreground">Active Members</p></CardContent></Card>
                   <Card><CardContent className="pt-6"><p className="text-2xl font-bold">{detailStats?.pendingRequests ?? detailPending.length}</p><p className="text-sm text-muted-foreground">Pending Requests</p></CardContent></Card>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <Label className="text-muted-foreground">Join Policy</Label>
                     <p className="font-medium">{selectedAssociation?.joinPolicy ?? "—"}</p>
@@ -1257,15 +1257,15 @@ export default function Associations() {
                 </div>
               )}
               {linkResults.map((association) => (
-                <div key={association.id} className="flex items-center justify-between rounded-lg border p-4">
-                  <div className="flex items-center gap-3">
+                <div key={association.id} className="flex items-center justify-between gap-3 rounded-lg border p-4">
+                  <div className="flex min-w-0 items-center gap-3">
                     <Avatar>
                       <AvatarImage src={association.avatarUrl ?? undefined} />
                       <AvatarFallback>{getInitials(association.name)}</AvatarFallback>
                     </Avatar>
-                    <div>
-                      <p className="font-medium">{association.name}</p>
-                      <p className="text-sm text-muted-foreground">{association.description ?? "No description"}</p>
+                    <div className="min-w-0">
+                      <p className="font-medium break-words">{association.name}</p>
+                      <p className="text-sm text-muted-foreground break-words">{association.description ?? "No description"}</p>
                     </div>
                   </div>
                   <Button onClick={() => void handleLinkAssociation(association.id)} disabled={submitting}>

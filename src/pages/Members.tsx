@@ -78,12 +78,12 @@ export default function Members() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">{t("members.title")}</h1>
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">{t("members.title")}</h1>
           <p className="text-muted-foreground mt-1">{t("members.subtitle")}</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {data.totalMembers > 0 && (
             <Badge variant="secondary" className="text-sm px-3 py-1">
               {data.totalMembers.toLocaleString()} total

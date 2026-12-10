@@ -188,7 +188,7 @@ export default function RegistryDetail() {
         </Button>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-2xl font-display font-bold text-foreground">
+            <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">
               {registry.name}
             </h1>
             <div className="flex items-center gap-3 mt-2">
@@ -332,13 +332,13 @@ function EntriesTab({
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder={t("registries.searchEntries", "Search entries…")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-8 w-64"
+              className="pl-8 w-full sm:w-64"
             />
           </div>
           <Select
@@ -347,7 +347,7 @@ function EntriesTab({
               setVerificationFilter(v as RegistryVerificationStatus | "ALL")
             }
           >
-            <SelectTrigger className="w-44">
+            <SelectTrigger className="w-full sm:w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -365,7 +365,7 @@ function EntriesTab({
               setMembershipFilter(v as RegistryMembershipStatus | "ALL")
             }
           >
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-full sm:w-40">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -524,7 +524,7 @@ function EntriesTab({
         </Table>
       </div>
 
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <span className="text-sm text-muted-foreground">
           {t("registries.page", "Page")} {page + 1}
         </span>
@@ -745,7 +745,7 @@ function BroadcastsTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold text-foreground">
           {t("registries.broadcastsTitle", "Targeted Broadcasts")}
         </h3>
@@ -925,7 +925,7 @@ function SettingsTab({
     <div className="space-y-6">
       {/* Edit registry */}
       <div className="rounded-lg border border-border p-4 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <div>
             <h3 className="font-semibold text-foreground">
               {t("registries.registrySettings", "Registry Settings")}
@@ -985,7 +985,7 @@ function SettingsTab({
 
         {job && (
           <div className="rounded-md bg-muted/40 p-3 text-sm space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="font-medium">
                 {t("registries.jobStatus", "Status")}:{" "}
                 <Badge variant="secondary">{titleCase(job.status)}</Badge>
@@ -1003,7 +1003,7 @@ function SettingsTab({
               </Button>
             </div>
             <Separator />
-            <div className="grid grid-cols-4 gap-2 text-muted-foreground">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-muted-foreground">
               <span>{t("registries.jobTotal", "Total")}: {job.total}</span>
               <span>{t("registries.jobProcessed", "Processed")}: {job.processed}</span>
               <span className="text-success">

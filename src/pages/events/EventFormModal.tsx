@@ -178,7 +178,7 @@ export function EventFormModal({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Category {mode === "create" && "*"}</Label>
                   <Select
@@ -304,7 +304,7 @@ export function EventFormModal({
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor={idPrefix("startDateTime")}>
                     Start Date &amp; Time {mode === "create" && "*"}
@@ -443,7 +443,7 @@ export function EventFormModal({
               {form.pricingType === "Paid" && (
                 <>
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <Label>
                         Ticket Categories {mode === "create" && "*"}
                       </Label>
@@ -481,7 +481,7 @@ export function EventFormModal({
                         key={category.id}
                         className="p-3 border border-border rounded-lg space-y-3"
                       >
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                           <span className="text-sm font-medium">
                             Category {index + 1}
                           </span>
@@ -508,7 +508,7 @@ export function EventFormModal({
                           )}
                         </div>
 
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div className="space-y-1">
                             <Label className="text-xs">Name</Label>
                             <Input
@@ -621,7 +621,7 @@ export function EventFormModal({
                   Group Creation Option
                 </h3>
                 <div className="space-y-4 pl-6">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <Label htmlFor={idPrefix("createGroup")}>
                       Automatically Create Event Group Chat?
                     </Label>

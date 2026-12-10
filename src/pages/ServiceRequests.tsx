@@ -97,9 +97,9 @@ export default function ServiceRequests() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">
             {t("serviceRequests.title")}
           </h1>
           <p className="text-muted-foreground mt-1">
@@ -122,7 +122,7 @@ export default function ServiceRequests() {
           />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-44">
+          <SelectTrigger className="w-full sm:w-44">
             <SelectValue placeholder={t("serviceRequests.filterStatus")} />
           </SelectTrigger>
           <SelectContent>
@@ -137,7 +137,7 @@ export default function ServiceRequests() {
           </SelectContent>
         </Select>
         <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger className="w-52">
+          <SelectTrigger className="w-full sm:w-52">
             <SelectValue placeholder={t("serviceRequests.filterType")} />
           </SelectTrigger>
           <SelectContent>

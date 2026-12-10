@@ -108,7 +108,7 @@ export function DirectoryFormModal({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>{t("directory.form.listingKind")} *</Label>
                   <Select
@@ -209,7 +209,7 @@ export function DirectoryFormModal({
               <Phone className="h-4 w-4" />
               {t("directory.form.contactSection")}
             </h3>
-            <div className="grid grid-cols-2 gap-4 pl-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pl-6">
               <div className="space-y-2">
                 <Label htmlFor={idPrefix("email")}>
                   {t("directory.form.email")}
@@ -314,7 +314,7 @@ export function DirectoryFormModal({
                   onChange={(e) => set({ locationLabel: e.target.value })}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor={idPrefix("addressLine1")}>
                     {t("directory.form.addressLine1")}
@@ -391,7 +391,7 @@ export function DirectoryFormModal({
               <Tags className="h-4 w-4" />
               {t("directory.form.metaSection")}
             </h3>
-            <div className="grid grid-cols-2 gap-4 pl-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pl-6">
               <div className="space-y-2">
                 <Label htmlFor={idPrefix("languages")}>
                   {t("directory.form.languages")}

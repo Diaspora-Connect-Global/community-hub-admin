@@ -42,7 +42,7 @@ export default function RolesAdmins() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">
             {t("rolesAdmins.title")}
           </h1>
           <p className="text-muted-foreground mt-1">{t("rolesAdmins.subtitle")}</p>
@@ -66,7 +66,7 @@ export default function RolesAdmins() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-display font-bold text-foreground">
+        <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">
           {t("rolesAdmins.title")}
         </h1>
         <p className="text-muted-foreground mt-1">{t("rolesAdmins.subtitle")}</p>
@@ -75,7 +75,7 @@ export default function RolesAdmins() {
       <SectionTabs section="settings" labelKey="nav.settings" />
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList>
+        <TabsList className="h-auto flex-wrap justify-start">
           <TabsTrigger value="roles">{t("rolesAdmins.tabs.roles")}</TabsTrigger>
           <TabsTrigger value="admins">{t("rolesAdmins.tabs.admins")}</TabsTrigger>
         </TabsList>

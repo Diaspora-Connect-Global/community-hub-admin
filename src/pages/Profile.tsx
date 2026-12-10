@@ -384,9 +384,9 @@ export default function Profile() {
       />
 
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Profile Settings</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-foreground">Profile Settings</h1>
           <p className="text-muted-foreground mt-1">Manage your personal information, security, and preferences.</p>
         </div>
         <Button variant="outline" onClick={handleSaveProfile} disabled={isBusy}>
@@ -396,7 +396,7 @@ export default function Profile() {
       </div>
 
       <Tabs defaultValue="personal" className="space-y-6">
-        <TabsList className="surface-subtle">
+        <TabsList className="surface-subtle h-auto flex-wrap justify-start">
           <TabsTrigger value="personal">Personal Info</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
@@ -411,7 +411,7 @@ export default function Profile() {
               <CardTitle>Profile Picture</CardTitle>
               <CardDescription>Update your profile photo. This will be visible to other community members.</CardDescription>
             </CardHeader>
-            <CardContent className="flex items-center gap-6">
+            <CardContent className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
               <div className="relative">
                 <Avatar className="h-24 w-24">
                   <AvatarImage src={formData.avatarUrl || undefined} />
@@ -466,7 +466,7 @@ export default function Profile() {
               <CardDescription>Your personal details used across the platform.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="firstName">First Name</Label>
                   <Input
@@ -515,7 +515,7 @@ export default function Profile() {
                   {/* TODO: save bio once UpdateAdminProfileInput supports it */}
                 </p>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="dateOfBirth">Date of Birth</Label>
                   <Input
@@ -795,7 +795,7 @@ export default function Profile() {
               <CardDescription>Add an extra layer of security to your account.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between p-4 border border-border rounded-lg">
+              <div className="flex items-center justify-between flex-wrap gap-3 p-4 border border-border rounded-lg">
                 <div className="flex items-center gap-3">
                   <div className="p-2 surface-subtle rounded-lg">
                     <Smartphone className="h-5 w-5 text-muted-foreground" />
@@ -815,7 +815,7 @@ export default function Profile() {
                   disabled={profileLoading || enabling2fa || disabling2fa}
                 />
               </div>
-              <div className="flex items-center justify-between p-4 border border-border rounded-lg">
+              <div className="flex items-center justify-between flex-wrap gap-3 p-4 border border-border rounded-lg">
                 <div className="flex items-center gap-3">
                   <div className="p-2 surface-subtle rounded-lg">
                     <Mail className="h-5 w-5 text-muted-foreground" />
@@ -849,13 +849,13 @@ export default function Profile() {
                   {sessions.map((session) => (
                     <div
                       key={session.sessionId}
-                      className="flex items-start justify-between p-4 border border-border rounded-lg"
+                      className="flex items-start justify-between flex-wrap gap-3 p-4 border border-border rounded-lg"
                     >
-                      <div className="flex items-start gap-3">
+                      <div className="flex min-w-0 items-start gap-3">
                         <div className="p-2 surface-subtle rounded-lg mt-0.5">
                           <Monitor className="h-4 w-4 text-muted-foreground" />
                         </div>
-                        <div className="space-y-0.5">
+                        <div className="min-w-0 space-y-0.5 break-words">
                           <div className="flex items-center gap-2">
                             <p className="text-sm font-medium">{session.device ?? "Unknown Device"}</p>
                             {session.isCurrent && (
@@ -903,7 +903,7 @@ export default function Profile() {
               <CardDescription>Choose what emails you want to receive.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <Label>Email Notifications</Label>
                   <p className="text-sm text-muted-foreground">Receive platform updates and alerts via email.</p>
@@ -919,7 +919,7 @@ export default function Profile() {
                 />
               </div>
               <Separator />
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <Label>New Member Requests</Label>
                   <p className="text-sm text-muted-foreground">Get notified when someone requests to join your community.</p>
@@ -935,7 +935,7 @@ export default function Profile() {
                 />
               </div>
               <Separator />
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <Label>New Reports &amp; Complaints</Label>
                   <p className="text-sm text-muted-foreground">Receive alerts for new reports on your content.</p>
@@ -950,7 +950,7 @@ export default function Profile() {
                 />
               </div>
               <Separator />
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <Label>Opportunity Applications</Label>
                   <p className="text-sm text-muted-foreground">Get notified when someone applies to your opportunities.</p>
@@ -965,7 +965,7 @@ export default function Profile() {
                 />
               </div>
               <Separator />
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <Label>Weekly Digest</Label>
                   <p className="text-sm text-muted-foreground">Receive a weekly summary of community activity.</p>
@@ -988,7 +988,7 @@ export default function Profile() {
               <CardDescription>Manage notifications on your devices.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <Label>Enable Push Notifications</Label>
                   <p className="text-sm text-muted-foreground">Receive real-time notifications on your device.</p>
@@ -1004,7 +1004,7 @@ export default function Profile() {
                 />
               </div>
               <Separator />
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <Label>SMS Notifications</Label>
                   <p className="text-sm text-muted-foreground">Receive important alerts via SMS.</p>
@@ -1022,7 +1022,7 @@ export default function Profile() {
               <Separator />
               <div className="space-y-2">
                 <Label>Quiet Hours</Label>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <Label className="text-xs text-muted-foreground">From</Label>
                     <Input
@@ -1085,7 +1085,7 @@ export default function Profile() {
                 </Select>
               </div>
               <Separator />
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <Label>Show Email Address</Label>
                   <p className="text-sm text-muted-foreground">Allow other members to see your email.</p>
@@ -1098,7 +1098,7 @@ export default function Profile() {
                 />
               </div>
               <Separator />
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <Label>Show Phone Number</Label>
                   <p className="text-sm text-muted-foreground">Allow other members to see your phone number.</p>
@@ -1111,7 +1111,7 @@ export default function Profile() {
                 />
               </div>
               <Separator />
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <Label>Show Location</Label>
                   <p className="text-sm text-muted-foreground">Display your location on your profile.</p>
@@ -1124,7 +1124,7 @@ export default function Profile() {
                 />
               </div>
               <Separator />
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <Label>Show Trust Score</Label>
                   <p className="text-sm text-muted-foreground">Display your trust score badge on your profile.</p>
@@ -1145,7 +1145,7 @@ export default function Profile() {
               <CardDescription>Manage your activity data and account.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <Label>Show Online Status</Label>
                   <p className="text-sm text-muted-foreground">Let others see when you're online.</p>
@@ -1158,7 +1158,7 @@ export default function Profile() {
                 />
               </div>
               <Separator />
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <div className="space-y-0.5">
                   <Label>Activity History</Label>
                   <p className="text-sm text-muted-foreground">Allow the platform to track your activity for analytics.</p>

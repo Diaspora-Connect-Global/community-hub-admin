@@ -130,7 +130,7 @@ export function RolesTab({ communityId }: RolesTabProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
           {t("rolesAdmins.roles.description")}
         </p>

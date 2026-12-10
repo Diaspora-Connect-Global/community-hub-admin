@@ -562,9 +562,9 @@ export default function Posts() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">{t("posts.title")}</h1>
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">{t("posts.title")}</h1>
           <p className="text-muted-foreground mt-1">{t("posts.subtitle")}</p>
           {authorityChecked && !hasPostingAuthority && (
             <p className="text-sm text-destructive mt-2">{authorityReason ?? "You do not have permission to post in this community."}</p>
@@ -776,8 +776,8 @@ export default function Posts() {
         </Dialog>
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="relative flex-1 max-w-sm">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="relative sm:flex-1 max-w-sm">
           <Input
             placeholder="Search posts..."
             value={searchTerm}

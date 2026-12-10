@@ -443,9 +443,9 @@ export default function Marketplace() {
     <TooltipProvider>
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-display font-bold text-foreground">{t("marketplace.title")}</h1>
+            <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">{t("marketplace.title")}</h1>
             <p className="text-muted-foreground mt-1">{t("marketplace.subtitle")}</p>
           </div>
           <Dialog open={createModalOpen} onOpenChange={setCreateModalOpen}>
@@ -470,7 +470,7 @@ export default function Marketplace() {
                     onChange={(e) => setCreateForm({ ...createForm, title: e.target.value })}
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="type">Type</Label>
                     <Select
@@ -502,7 +502,7 @@ export default function Marketplace() {
                 <div className="space-y-2">
                   <Label htmlFor="currency">{t("marketplace.currency")}</Label>
                   <Select value={createForm.currency} onValueChange={(value) => setCreateForm({ ...createForm, currency: value })}>
-                    <SelectTrigger id="currency" className="w-40">
+                    <SelectTrigger id="currency" className="w-full sm:w-40">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -538,7 +538,7 @@ export default function Marketplace() {
         </div>
 
         <Tabs defaultValue="listings" className="space-y-4">
-          <TabsList>
+          <TabsList className="h-auto flex-wrap justify-start">
             <TabsTrigger value="listings" className="gap-2">
               <Package className="h-4 w-4" />
               Listings
@@ -551,8 +551,8 @@ export default function Marketplace() {
 
           <TabsContent value="listings" className="space-y-4">
             {/* Search */}
-            <div className="flex items-center gap-4">
-              <div className="relative flex-1 max-w-sm">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+              <div className="relative sm:flex-1 max-w-sm">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search listings..."
@@ -741,7 +741,7 @@ export default function Marketplace() {
                   {selectedListing ? formatMinorUnits(selectedListing.price, selectedListing.currency, i18n.language) : ""}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-4 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <div>
                   <span className="text-muted-foreground">Stock:</span>
                   <span className="ml-2 font-medium">{selectedListing?.stock !== null ? selectedListing?.stock : "N/A"}</span>
@@ -777,7 +777,7 @@ export default function Marketplace() {
                   onChange={(e) => setEditForm({ ...editForm, title: e.target.value })}
                 />
               </div>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="edit-type">Type</Label>
                   <Select value={editForm.type} onValueChange={(value) => setEditForm({ ...editForm, type: value })}>
@@ -862,7 +862,7 @@ export default function Marketplace() {
               <DialogDescription>{selectedOrder?.item}</DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <span className="text-sm text-muted-foreground">Buyer</span>
                   <p className="font-medium">{selectedOrder?.buyer}</p>

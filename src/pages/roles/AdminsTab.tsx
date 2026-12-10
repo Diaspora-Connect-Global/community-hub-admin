@@ -268,7 +268,7 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
           {t("rolesAdmins.admins.description")}
         </p>
@@ -283,8 +283,8 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
       </div>
 
       {/* Manual lookup by ID — fallback path when no scoped list is available */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1 max-w-sm">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="relative sm:flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder={t("rolesAdmins.admins.lookupPlaceholder")}

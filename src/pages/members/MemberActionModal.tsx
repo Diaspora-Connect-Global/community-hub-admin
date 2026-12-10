@@ -121,9 +121,9 @@ export function ViewMemberModal({
                     </div>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4 text-sm border-t pt-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm border-t pt-4">
                   {member.email && (
-                    <div className="col-span-2">
+                    <div className="sm:col-span-2">
                       <p className="text-muted-foreground">Email</p>
                       <p className="font-medium mt-0.5 break-all">{member.email}</p>
                     </div>

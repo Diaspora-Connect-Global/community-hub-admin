@@ -249,9 +249,9 @@ export default function Reports() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">{t("reports.title")}</h1>
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">{t("reports.title")}</h1>
           <p className="text-muted-foreground mt-1">{t("reports.subtitle")}</p>
         </div>
         {openCount > 0 && (
@@ -263,8 +263,8 @@ export default function Reports() {
       </div>
 
       {/* Filters */}
-      <div className="flex items-center gap-4">
-        <div className="relative flex-1 max-w-sm">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="relative sm:flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder={t("reports.searchReports")}
@@ -274,7 +274,7 @@ export default function Reports() {
           />
         </div>
         <Select value={filterStatus} onValueChange={setFilterStatus}>
-          <SelectTrigger className="w-44">
+          <SelectTrigger className="w-full sm:w-44">
             <SelectValue placeholder="Filter by status" />
           </SelectTrigger>
           <SelectContent>
@@ -419,7 +419,7 @@ export default function Reports() {
               <Badge className={typeColors[selectedReport?.type ?? ""] ?? ""}>{selectedReport?.type}</Badge>
               <Badge className={statusColors[selectedReport?.status ?? ""] ?? ""}>{selectedReport?.status}</Badge>
             </div>
-            <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
                 <span className="text-muted-foreground">Reporter</span>
                 <p className="font-medium">{selectedReport ? reporterOf(selectedReport) : "—"}</p>

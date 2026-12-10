@@ -35,7 +35,7 @@ export function EventTicketsPanel({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {ticketCategories.map((ticket) => (
               <div key={ticket.id} className="p-3 bg-muted rounded-lg">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="font-medium text-foreground">
                     {ticket.name}
                   </span>

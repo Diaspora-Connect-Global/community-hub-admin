@@ -80,7 +80,7 @@ export function RegistryEntryFormModal({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="entry-email">{t("registries.email", "Email")}</Label>
                   <Input
@@ -100,7 +100,7 @@ export function RegistryEntryFormModal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="entry-country">
                     {t("registries.country", "Country")}

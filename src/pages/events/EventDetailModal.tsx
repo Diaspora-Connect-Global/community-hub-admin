@@ -88,7 +88,7 @@ export function EventDetailModal({
 
         {event && (
           <Tabs value={detailTab} onValueChange={onTabChange} className="w-full">
-            <TabsList className={`grid w-full ${event.createGroup ? "grid-cols-5" : "grid-cols-4"}`}>
+            <TabsList className={`grid h-auto w-full ${event.createGroup ? "grid-cols-2 sm:grid-cols-5" : "grid-cols-2 sm:grid-cols-4"}`}>
               <TabsTrigger value="overview">Overview</TabsTrigger>
               <TabsTrigger value="analytics">Analytics</TabsTrigger>
               <TabsTrigger value="attendees">Attendees</TabsTrigger>
@@ -119,7 +119,7 @@ export function EventDetailModal({
                 </Badge>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                 <div className="flex items-center gap-2">
                   <CalendarIcon className="h-4 w-4 text-muted-foreground" />
                   <span>Start: {formatDateTime(event.startDateTime)}</span>

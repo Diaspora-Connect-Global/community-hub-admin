@@ -153,7 +153,7 @@ export function RegistryFormModal({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="reg-code">{t("registries.code", "Code")}</Label>
                   <Input
@@ -236,7 +236,7 @@ export function RegistryFormModal({
                 />
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <Label htmlFor="reg-self-reg" className="cursor-pointer">
                   {t("registries.selfRegistrationEnabled", "Allow self-registration")}
                 </Label>
@@ -247,7 +247,7 @@ export function RegistryFormModal({
                 />
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <Label htmlFor="reg-requires-approval" className="cursor-pointer">
                   {t("registries.requiresApproval", "Require approval")}
                 </Label>
@@ -264,7 +264,7 @@ export function RegistryFormModal({
 
           {/* Field schema builder */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h3 className="font-semibold text-foreground flex items-center gap-2">
                 <ListPlus className="h-4 w-4" />
                 {t("registries.fieldSchema", "Form Fields")}
@@ -287,7 +287,7 @@ export function RegistryFormModal({
                   key={row.rowId}
                   className="p-3 border border-border rounded-lg space-y-3"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-medium">
                       {t("registries.field", "Field")} {index + 1}
                     </span>
@@ -302,7 +302,7 @@ export function RegistryFormModal({
                     </Button>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
                       <Label className="text-xs">{t("registries.fieldKey", "Key")}</Label>
                       <Input
@@ -321,7 +321,7 @@ export function RegistryFormModal({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 items-end">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                     <div className="space-y-1">
                       <Label className="text-xs">{t("registries.fieldType", "Type")}</Label>
                       <Select

@@ -185,7 +185,7 @@ export default function Directory() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">
             {t("directory.title")}
           </h1>
           <p className="text-muted-foreground mt-1">{t("directory.subtitle")}</p>
@@ -202,9 +202,9 @@ export default function Directory() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">
             {t("directory.title")}
           </h1>
           <p className="text-muted-foreground mt-1">{t("directory.subtitle")}</p>
@@ -216,8 +216,8 @@ export default function Directory() {
       </div>
 
       {/* Filters */}
-      <div className="flex items-center gap-4">
-        <div className="relative flex-1 max-w-sm">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="relative sm:flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder={t("directory.searchPlaceholder")}
@@ -227,7 +227,7 @@ export default function Directory() {
           />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-44">
+          <SelectTrigger className="w-full sm:w-44">
             <SelectValue placeholder={t("common.filter")} />
           </SelectTrigger>
           <SelectContent>

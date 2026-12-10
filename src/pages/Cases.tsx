@@ -160,9 +160,9 @@ export default function Cases() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-display font-bold text-foreground">
+          <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">
             {t("cases.title")}
           </h1>
           <p className="text-muted-foreground mt-1">{t("cases.subtitle")}</p>
@@ -199,7 +199,7 @@ export default function Cases() {
           )}
         </div>
         <Select value={filterStatus} onValueChange={setFilterStatus}>
-          <SelectTrigger className="w-44">
+          <SelectTrigger className="w-full sm:w-44">
             <SelectValue placeholder={t("cases.filterStatus")} />
           </SelectTrigger>
           <SelectContent>
@@ -212,7 +212,7 @@ export default function Cases() {
           </SelectContent>
         </Select>
         <Select value={filterPriority} onValueChange={setFilterPriority}>
-          <SelectTrigger className="w-40">
+          <SelectTrigger className="w-full sm:w-40">
             <SelectValue placeholder={t("cases.filterPriority")} />
           </SelectTrigger>
           <SelectContent>
@@ -224,7 +224,7 @@ export default function Cases() {
             ))}
           </SelectContent>
         </Select>
-        <div className="relative w-48">
+        <div className="relative w-full sm:w-48">
           <Input
             placeholder={t("cases.filterAssignee")}
             value={filterAssignee}

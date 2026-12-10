@@ -437,7 +437,7 @@ export function ServiceRequestTypeDialog({
 
           {/* ── Form-field builder ──────────────────────────────────────────── */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-semibold text-foreground">
                   Application form fields
@@ -492,7 +492,7 @@ export function ServiceRequestTypeDialog({
                     key={field.uid}
                     className="rounded-lg border border-border bg-card p-3 space-y-3"
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-muted-foreground">
                         <GripVertical className="h-4 w-4" />
                         <span className="text-xs font-medium">
@@ -608,7 +608,7 @@ export function ServiceRequestTypeDialog({
 
                     {showOptions && (
                       <div className="space-y-2 rounded-md bg-muted/40 p-3">
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between gap-2">
                           <Label className="text-xs">Options *</Label>
                           <Button
                             type="button"

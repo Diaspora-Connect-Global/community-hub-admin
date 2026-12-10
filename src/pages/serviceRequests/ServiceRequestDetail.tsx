@@ -246,7 +246,7 @@ export default function ServiceRequestDetail() {
         </Button>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-2xl font-display font-bold text-foreground">
+            <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">
               {request.requestNumber}
             </h1>
             <div className="flex items-center gap-3 mt-2 flex-wrap">
@@ -588,7 +588,7 @@ export default function ServiceRequestDetail() {
                           {formatDateTime(note.createdAt)}
                         </span>
                       </div>
-                      <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                      <p className="text-sm text-muted-foreground whitespace-pre-wrap break-words">
                         {note.body}
                       </p>
                     </li>

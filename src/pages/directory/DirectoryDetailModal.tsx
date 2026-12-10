@@ -77,7 +77,7 @@ export function DirectoryDetailModal({
             </div>
 
             {/* Basic */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Field
                 label={t("directory.form.legalName")}
                 value={listing.legalName}
@@ -123,7 +123,7 @@ export function DirectoryDetailModal({
                 <h4 className="font-semibold text-sm">
                   {t("directory.form.contactSection")}
                 </h4>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field
                     label={t("directory.form.email")}
                     value={listing.contact.email}
@@ -166,7 +166,7 @@ export function DirectoryDetailModal({
                 <h4 className="font-semibold text-sm">
                   {t("directory.form.locationSection")}
                 </h4>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field
                     label={t("directory.form.locationLabel")}
                     value={listing.location.label}
@@ -205,7 +205,7 @@ export function DirectoryDetailModal({
                 <h4 className="font-semibold text-sm">
                   {t("directory.detail.verificationSection")}
                 </h4>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <Field
                     label={t("directory.detail.verificationSource")}
                     value={listing.verificationSource}
@@ -219,7 +219,7 @@ export function DirectoryDetailModal({
             )}
 
             {/* Timestamps */}
-            <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               {listing.publishedAt && (
                 <div>
                   <span className="text-muted-foreground">

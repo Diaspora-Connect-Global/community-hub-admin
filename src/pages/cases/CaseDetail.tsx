@@ -209,7 +209,7 @@ export default function CaseDetail() {
         </Button>
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h1 className="text-2xl font-display font-bold text-foreground">{caseData.title}</h1>
+            <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground break-words">{caseData.title}</h1>
             <div className="flex items-center gap-3 mt-2 flex-wrap">
               <span className="font-mono text-sm text-muted-foreground">
                 {caseData.caseNumber}
@@ -242,7 +242,7 @@ export default function CaseDetail() {
             {caseData.description && (
               <div>
                 <span className="text-xs text-muted-foreground">{t("cases.description")}</span>
-                <p className="text-foreground mt-1 whitespace-pre-wrap">{caseData.description}</p>
+                <p className="text-foreground mt-1 whitespace-pre-wrap break-words">{caseData.description}</p>
               </div>
             )}
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
@@ -313,7 +313,7 @@ export default function CaseDetail() {
                   <span className="text-xs text-muted-foreground">
                     {t("cases.resolutionSummary")}
                   </span>
-                  <p className="text-foreground mt-1 whitespace-pre-wrap">
+                  <p className="text-foreground mt-1 whitespace-pre-wrap break-words">
                     {caseData.resolutionSummary}
                   </p>
                 </div>
@@ -391,7 +391,7 @@ export default function CaseDetail() {
                       <span className="truncate">{personOf(n.authorUserId)}</span>
                       <span>{new Date(n.createdAt).toLocaleString()}</span>
                     </div>
-                    <p className="text-sm text-foreground mt-1 whitespace-pre-wrap">{n.body}</p>
+                    <p className="text-sm text-foreground mt-1 whitespace-pre-wrap break-words">{n.body}</p>
                   </li>
                 ))}
               </ul>

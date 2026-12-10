@@ -98,7 +98,7 @@ export function EventsTable({
       className="w-full"
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <TabsList>
+        <TabsList className="h-auto flex-wrap justify-start">
           <TabsTrigger value="pending" className="gap-2">
             {t("events.pending")}
             <Badge variant="secondary" className="ml-1">
@@ -124,7 +124,7 @@ export function EventsTable({
             />
           </div>
           <Select value={categoryFilter} onValueChange={onCategoryChange}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue placeholder={t("events.allCategories")} />
             </SelectTrigger>
             <SelectContent>
