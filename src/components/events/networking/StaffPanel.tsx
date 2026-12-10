@@ -144,7 +144,7 @@ export function StaffPanel({ eventId }: { eventId: string }) {
                   </div>
                   <div className="flex items-center gap-2">
                     <Select value={m.role} onValueChange={(v) => void changeRole(m, v as EventStaffRole)}>
-                      <SelectTrigger className="w-[190px]" aria-label={`Role for ${name}`}><SelectValue /></SelectTrigger>
+                      <SelectTrigger className="w-full sm:w-[190px]" aria-label={`Role for ${name}`}><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {EVENT_STAFF_ROLES.map((r) => <SelectItem key={r.value} value={r.value}>{r.label}</SelectItem>)}
                       </SelectContent>

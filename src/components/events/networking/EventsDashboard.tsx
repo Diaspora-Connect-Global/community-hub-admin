@@ -214,7 +214,7 @@ export function EventsDashboard({ ownerType, ownerId, locale, onOpenEvent }: Pro
         </div>
         <div className="flex items-center gap-2">
           <Select value={preset} onValueChange={(v) => setPreset(v as TimeRangePresetId)}>
-            <SelectTrigger className="w-[230px]" aria-label="Time range"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-full sm:w-[230px]" aria-label="Time range"><SelectValue /></SelectTrigger>
             <SelectContent>
               {TIME_RANGE_PRESETS.map((p) => <SelectItem key={p.id} value={p.id}>{p.label}</SelectItem>)}
             </SelectContent>
