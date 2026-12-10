@@ -23,7 +23,7 @@ export default function OverviewTab({ group }: { group: Group }) {
     "",
   );
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <section className="rounded-xl border border-border bg-card p-5 space-y-3">
         <h2 className="font-medium">About</h2>
         <p className="text-sm text-foreground whitespace-pre-line">

@@ -172,7 +172,7 @@ export function OpportunityDetailsDialog({
             {fieldErr("desc", "description")}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor={id("type")}>{tr("fType")}</Label>
               <Select value={d.type} onValueChange={(v) => set("type", v as OppType)}>
@@ -229,7 +229,7 @@ export function OpportunityDetailsDialog({
             <Input id={id("loc")} value={d.location} maxLength={300} onChange={(e) => set("location", e.target.value)} />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor={id("del")}>{tr("fDelivery")}</Label>
               <Select value={d.deliveryMode || NONE} onValueChange={(v) => set("deliveryMode", v === NONE ? "" : v)}>
@@ -252,7 +252,7 @@ export function OpportunityDetailsDialog({
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="space-y-1">
               <Label htmlFor={id("min")}>{tr("fPayMin")}</Label>
               <Input id={id("min")} inputMode="decimal" value={d.payMin} onChange={(e) => set("payMin", e.target.value)}

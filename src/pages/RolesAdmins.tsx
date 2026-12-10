@@ -75,7 +75,7 @@ export default function RolesAdmins() {
       <SectionTabs section="settings" labelKey="nav.settings" />
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="h-auto flex-wrap justify-start">
+        <TabsList className="h-auto flex-wrap lg:flex-nowrap justify-start">
           <TabsTrigger value="roles">{t("rolesAdmins.tabs.roles")}</TabsTrigger>
           <TabsTrigger value="admins">{t("rolesAdmins.tabs.admins")}</TabsTrigger>
         </TabsList>

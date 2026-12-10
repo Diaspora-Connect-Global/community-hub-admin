@@ -204,7 +204,7 @@ function FullDashboard() {
           <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">{t("dashboard.title")}</h1>
           <p className="text-muted-foreground mt-1">{t("dashboard.welcome")}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-3">
           <Select
             value={dateRange}
             onValueChange={(v) => setDateRange(v)}

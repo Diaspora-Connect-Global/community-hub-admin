@@ -156,7 +156,7 @@ export default function Events() {
       </div>
 
       <Tabs defaultValue="events" className="w-full">
-        <TabsList className="h-auto flex-wrap justify-start">
+        <TabsList className="h-auto flex-wrap lg:flex-nowrap justify-start">
           <TabsTrigger value="events">Events</TabsTrigger>
           <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
         </TabsList>

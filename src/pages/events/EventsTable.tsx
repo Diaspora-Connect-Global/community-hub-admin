@@ -98,7 +98,7 @@ export function EventsTable({
       className="w-full"
     >
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <TabsList className="h-auto flex-wrap justify-start">
+        <TabsList className="h-auto flex-wrap lg:flex-nowrap justify-start">
           <TabsTrigger value="pending" className="gap-2">
             {t("events.pending")}
             <Badge variant="secondary" className="ml-1">

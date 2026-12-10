@@ -242,7 +242,7 @@ export function EventsDashboard({ ownerType, ownerId, locale, onOpenEvent }: Pro
         </div>
       ) : !error && (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
             <Kpi icon={Calendar} label="Events" value={totals ? totals.eventCount.toLocaleString() : "—"} />
             <Kpi icon={Users} label="Registered attendees" value={registeredTotal != null ? registeredTotal.toLocaleString() : "—"} hint={pendingTotal ? `${pendingTotal} awaiting approval` : undefined} />
             <Kpi icon={CheckCircle2} label="Check-in rate" value={totals ? formatPercent(checkInRate(totals.checkedInCount, totals.registrationsByStatus)) : "—"} hint={totals ? `${totals.checkedInCount.toLocaleString()} checked in` : undefined} />

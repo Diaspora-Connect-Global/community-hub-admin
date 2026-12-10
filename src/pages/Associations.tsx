@@ -652,7 +652,7 @@ export default function Associations() {
               : `Manage associations linked to ${currentCommunityName}.`}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
           {canLinkCommunity && (
             <Button variant="outline" onClick={() => setLinkOpen(true)}>
               <Link2 className="mr-2 h-4 w-4" />

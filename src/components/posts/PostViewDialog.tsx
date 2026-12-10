@@ -264,7 +264,7 @@ function ReactionsSection({ postId }: { postId: string }) {
                 <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   {t("postView.reactions.whoReacted")}
                 </h4>
-                <ul className="grid gap-1.5 sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                   {page.reactors.map((r, i) => {
                     const name = displayNameOrFallback(r.fullName, null, t("postView.member"));
                     const kind = normaliseReactionKind(r.reactionType);

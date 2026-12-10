@@ -538,7 +538,7 @@ export default function Marketplace() {
         </div>
 
         <Tabs defaultValue="listings" className="space-y-4">
-          <TabsList className="h-auto flex-wrap justify-start">
+          <TabsList className="h-auto flex-wrap lg:flex-nowrap justify-start">
             <TabsTrigger value="listings" className="gap-2">
               <Package className="h-4 w-4" />
               Listings

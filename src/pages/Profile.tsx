@@ -396,7 +396,7 @@ export default function Profile() {
       </div>
 
       <Tabs defaultValue="personal" className="space-y-6">
-        <TabsList className="surface-subtle h-auto flex-wrap justify-start">
+        <TabsList className="surface-subtle h-auto flex-wrap lg:flex-nowrap justify-start">
           <TabsTrigger value="personal">Personal Info</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
           <TabsTrigger value="notifications">Notifications</TabsTrigger>
@@ -795,7 +795,7 @@ export default function Profile() {
               <CardDescription>Add an extra layer of security to your account.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between flex-wrap gap-3 p-4 border border-border rounded-lg">
+              <div className="flex items-center justify-between flex-wrap lg:flex-nowrap gap-3 p-4 border border-border rounded-lg">
                 <div className="flex items-center gap-3">
                   <div className="p-2 surface-subtle rounded-lg">
                     <Smartphone className="h-5 w-5 text-muted-foreground" />
@@ -815,7 +815,7 @@ export default function Profile() {
                   disabled={profileLoading || enabling2fa || disabling2fa}
                 />
               </div>
-              <div className="flex items-center justify-between flex-wrap gap-3 p-4 border border-border rounded-lg">
+              <div className="flex items-center justify-between flex-wrap lg:flex-nowrap gap-3 p-4 border border-border rounded-lg">
                 <div className="flex items-center gap-3">
                   <div className="p-2 surface-subtle rounded-lg">
                     <Mail className="h-5 w-5 text-muted-foreground" />
@@ -849,7 +849,7 @@ export default function Profile() {
                   {sessions.map((session) => (
                     <div
                       key={session.sessionId}
-                      className="flex items-start justify-between flex-wrap gap-3 p-4 border border-border rounded-lg"
+                      className="flex items-start justify-between flex-wrap lg:flex-nowrap gap-3 p-4 border border-border rounded-lg"
                     >
                       <div className="flex min-w-0 items-start gap-3">
                         <div className="p-2 surface-subtle rounded-lg mt-0.5">

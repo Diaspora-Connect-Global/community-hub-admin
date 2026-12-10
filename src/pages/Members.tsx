@@ -83,7 +83,7 @@ export default function Members() {
           <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">{t("members.title")}</h1>
           <p className="text-muted-foreground mt-1">{t("members.subtitle")}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-3">
           {data.totalMembers > 0 && (
             <Badge variant="secondary" className="text-sm px-3 py-1">
               {data.totalMembers.toLocaleString()} total

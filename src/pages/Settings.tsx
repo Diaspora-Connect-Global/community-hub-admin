@@ -478,7 +478,7 @@ export default function Settings() {
           <h1 className="text-xl sm:text-2xl font-display font-bold text-foreground">{t("settings.title")}</h1>
           <p className="text-muted-foreground mt-1">{t("settings.subtitle")}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-3">
           <Button variant="outline" onClick={handleCancel} disabled={saving}>
             <X className="h-4 w-4 mr-2" />
             {t("common.cancel")}
