@@ -16,6 +16,8 @@ export interface AdminAccount {
   adminType: string;
   roles: AdminRoleAssignment[];
   permissions: string[];
+  /** "NONE" | "EMAIL" | "TOTP"; only the scoped list carries it. */
+  twoFactorMethod?: string | null;
 }
 
 export interface GetAdminByIdResponse {

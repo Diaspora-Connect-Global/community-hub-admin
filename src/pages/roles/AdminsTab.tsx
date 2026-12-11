@@ -54,6 +54,8 @@ import {
 } from "@/constants/adminPermissions";
 import { useAuthStore } from "@/stores/authStore";
 import { filterAssignableRoleTypes } from "@/lib/adminAccess";
+import { COMMUNITY_ADMIN_ROLE, getNormalizedRoles } from "@/services/authentication/adminTokenClaims";
+import { ResetTwoFactorDialog } from "@/pages/roles/ResetTwoFactorDialog";
 import {
   listAdmins,
   createAdmin,
@@ -119,7 +121,8 @@ function upsertAdmin(list: AdminAccount[], admin: AdminAccount): AdminAccount[] 
   const idx = list.findIndex((a) => a.id === admin.id);
   if (idx === -1) return [admin, ...list];
   const next = [...list];
-  next[idx] = admin;
+  // A single-admin lookup does not carry the two-step method: keep what the list said.
+  next[idx] = { ...admin, twoFactorMethod: admin.twoFactorMethod ?? list[idx].twoFactorMethod };
   return next;
 }
 
@@ -145,6 +148,14 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
 
   const [createOpen, setCreateOpen] = useState(false);
   const [assignTarget, setAssignTarget] = useState<AdminAccount | null>(null);
+  const [resetTarget, setResetTarget] = useState<AdminAccount | null>(null);
+
+  // Only a signed-in community owner may reset another admin's two-step verification
+  // (the server re-checks); never one's own row.
+  const isCommunityOwner = getNormalizedRoles(claims).includes(COMMUNITY_ADMIN_ROLE);
+  const ownId = authAdmin?.id ?? claims?.sub ?? claims?.userId ?? "";
+  const canResetFor = (a: AdminAccount) =>
+    isCommunityOwner && a.id !== ownId && !!a.twoFactorMethod && a.twoFactorMethod !== "NONE";
 
   // Role definitions for this community. Used to (a) offer custom roles in the
   // create and assign dialogs and (b) resolve custom-role names when displaying
@@ -340,6 +351,9 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
                 <TableHead className="w-24">
                   {t("rolesAdmins.admins.columns.status")}
                 </TableHead>
+                <TableHead className="w-28">
+                  {t("rolesAdmins.admins.columns.twoStep")}
+                </TableHead>
                 <TableHead className="w-16" />
               </TableRow>
             </TableHeader>
@@ -402,7 +416,16 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      {canManageAccounts && (
+                      {admin.twoFactorMethod ? (
+                        <Badge variant={admin.twoFactorMethod === "NONE" ? "secondary" : "outline"}>
+                          {admin.twoFactorMethod === "NONE"
+                            ? t("rolesAdmins.admins.twoStepOff")
+                            : t("rolesAdmins.admins.twoStepOn")}
+                        </Badge>
+                      ) : null}
+                    </TableCell>
+                    <TableCell>
+                      {(canManageAccounts || canResetFor(admin)) && (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button
@@ -419,6 +442,16 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
+                          {canResetFor(admin) && (
+                            <DropdownMenuItem
+                              onClick={() => setResetTarget(admin)}
+                              className="text-foreground"
+                            >
+                              <Shield className="h-4 w-4 mr-2" />
+                              {t("rolesAdmins.admins.resetTwoStep")}
+                            </DropdownMenuItem>
+                          )}
+                          {canManageAccounts && (
                           <DropdownMenuItem
                             onClick={() => setAssignTarget(admin)}
                             className="text-foreground"
@@ -426,6 +459,8 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
                             <Shield className="h-4 w-4 mr-2" />
                             {t("rolesAdmins.admins.assignRole")}
                           </DropdownMenuItem>
+                          )}
+                          {canManageAccounts && (
                           <DropdownMenuItem
                             onClick={() => handleToggleStatus(admin)}
                             className="text-foreground"
@@ -435,6 +470,7 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
                               ? t("rolesAdmins.admins.deactivate")
                               : t("rolesAdmins.admins.activate")}
                           </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                       )}
@@ -454,6 +490,17 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
         roleTypes={assignableRoleTypes}
         customRoles={customRoles}
         onCreated={(admin) => setAdmins((prev) => upsertAdmin(prev, admin))}
+      />
+
+      <ResetTwoFactorDialog
+        target={resetTarget ? { id: resetTarget.id, email: resetTarget.email } : null}
+        onOpenChange={(open) => {
+          if (!open) setResetTarget(null);
+        }}
+        onReset={(adminId, method) => {
+          setAdmins((prev) => prev.map((a) => (a.id === adminId ? { ...a, twoFactorMethod: method } : a)));
+          toast.success(t("adminSecurity.reset.done"));
+        }}
       />
 
       <AssignRoleDialog

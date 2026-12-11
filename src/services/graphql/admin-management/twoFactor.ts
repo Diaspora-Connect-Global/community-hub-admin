@@ -106,3 +106,22 @@ export async function disableAdminTwoFactor(
   );
   return data.disableAdminTwoFactor;
 }
+
+/**
+ * An org owner clears another admin's two-step verification (the admin sets it up again).
+ * The server decides who may; it answers ADMIN_NOT_FOUND for every refusal that could leak existence.
+ */
+export async function resetAdminTwoFactor(adminId: string, reason?: string): Promise<AdminTwoFactorStatus> {
+  const data = await graphqlRequestWithAuth<
+    { resetAdminTwoFactor: AdminTwoFactorStatus },
+    { adminId: string; reason?: string }
+  >(
+    `
+    mutation ResetAdminTwoFactor($adminId: ID!, $reason: String) {
+      resetAdminTwoFactor(adminId: $adminId, reason: $reason) { ${STATUS_FIELDS} }
+    }
+  `,
+    { adminId, reason },
+  );
+  return data.resetAdminTwoFactor;
+}

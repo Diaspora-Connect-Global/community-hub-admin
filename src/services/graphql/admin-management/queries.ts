@@ -104,6 +104,7 @@ export async function listAdmins(params?: {
             roleDefinitionId
           }
           permissions
+          twoFactorMethod
         }
         total
         page
