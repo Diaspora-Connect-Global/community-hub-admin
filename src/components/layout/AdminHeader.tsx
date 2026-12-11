@@ -42,7 +42,7 @@ export function AdminHeader({ onOpenMobileNav }: AdminHeaderProps) {
       </Button>
 
       {/* Search */}
-      <div className="relative min-w-0 flex-1 sm:w-96 sm:flex-none">
+      <div className="relative min-w-0 flex-1 sm:max-w-sm">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           placeholder="Search members, posts, opportunities..."
@@ -51,18 +51,18 @@ export function AdminHeader({ onOpenMobileNav }: AdminHeaderProps) {
       </div>
 
       {/* Actions */}
-      <div className="flex flex-shrink-0 items-center gap-1 sm:gap-3">
+      <div className="flex min-w-0 flex-shrink-0 items-center gap-1 sm:gap-3">
         {/* Notifications: only what is directed to this admin about this community */}
         <AdminNotificationsBell communityId={communityId || null} />
 
         {/* Profile */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="gap-2 px-2 sm:px-4" aria-label="Admin">
-              <div className="h-8 w-8 rounded-full surface-brand flex items-center justify-center">
+            <Button variant="ghost" className="max-w-full min-w-0 gap-2 px-2 lg:px-4" aria-label="Admin">
+              <div className="h-8 w-8 shrink-0 rounded-full surface-brand flex items-center justify-center">
                 <User className="h-4 w-4 text-text-white" />
               </div>
-              <span className="hidden font-medium sm:inline">Admin</span>
+              <span className="hidden min-w-0 max-w-40 truncate font-medium lg:inline">Admin</span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
