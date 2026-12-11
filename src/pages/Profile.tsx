@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Save, Camera, Mail, Phone, MapPin, Globe, Linkedin, Twitter,
-  Shield, Bell, Eye, EyeOff, Key, Smartphone, Monitor, LogOut, Loader2,
+  Shield, Bell, Eye, EyeOff, Key, Monitor, LogOut, Loader2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,12 +32,12 @@ import {
   useUpdateNotificationPreferences,
   useUpdateAdminPassword,
   useAdminAvatarUpload,
-  useEnableTwoFactor,
-  useVerifyTwoFactor,
-  useDisableTwoFactor,
 } from "@/hooks/adminProfile";
 import { useToast } from "@/hooks/use-toast";
 import { ResetPasswordDialog } from "@/components/ResetPasswordDialog";
+import { AdminTwoFactorCard } from "@/components/AdminTwoFactorCard";
+import { passwordIssue } from "@/lib/setPassword";
+import i18n from "@/i18n";
 
 // ---------------------------------------------------------------------------
 // Privacy settings — local-only until a backend endpoint is added.
@@ -74,16 +74,6 @@ function loadPrivacy(): PrivacySettings {
   }
 }
 
-// ---------------------------------------------------------------------------
-// 2FA dialog state machine
-// ---------------------------------------------------------------------------
-type TwoFaStep =
-  | "choose-method"   // user picks APP or SMS
-  | "show-qr"         // show QR code + OTP input (APP only)
-  | "enter-otp"       // SMS: just enter the code
-  | "disable-confirm" // confirm disable
-  | "idle";
-
 export default function Profile() {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -104,9 +94,6 @@ export default function Profile() {
   const { loading: savingPrefs, savePreferences } = useUpdateNotificationPreferences();
   const { loading: savingPassword, changePassword } = useUpdateAdminPassword();
   const { uploading: uploadingAvatar, uploadAvatar } = useAdminAvatarUpload();
-  const { loading: enabling2fa, initEnable } = useEnableTwoFactor();
-  const { loading: verifying2fa, verifyCode } = useVerifyTwoFactor();
-  const { loading: disabling2fa, doDisable } = useDisableTwoFactor();
 
   // ── File input ref ─────────────────────────────────────────────────────────
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -158,14 +145,6 @@ export default function Profile() {
   });
   const [passwordError, setPasswordError] = useState<string | null>(null);
 
-  // ── 2FA dialog ─────────────────────────────────────────────────────────────
-  const [twoFaStep, setTwoFaStep] = useState<TwoFaStep>("idle");
-  const [twoFaMethod, setTwoFaMethod] = useState<"APP" | "SMS">("APP");
-  const [twoFaQrCode, setTwoFaQrCode] = useState<string | null>(null);
-  const [twoFaOtp, setTwoFaOtp] = useState("");
-  // Local override for twoFactorEnabled until next profile fetch
-  const [twoFaEnabled, setTwoFaEnabled] = useState<boolean | null>(null);
-
   // ── Delete account dialog ─────────────────────────────────────────────────
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
@@ -193,10 +172,7 @@ export default function Profile() {
       emailEnabled: profile.notificationPreferences.emailEnabled,
       pushEnabled: profile.notificationPreferences.pushEnabled,
     }));
-    setTwoFaEnabled(null); // reset local override — profile is authoritative
   }, [profile]);
-
-  const effectiveTwoFaEnabled = twoFaEnabled ?? profile?.twoFactorEnabled ?? false;
 
   // ── Derived ────────────────────────────────────────────────────────────────
   const displayEmail = profile?.email || emailFromToken || "—";
@@ -204,14 +180,27 @@ export default function Profile() {
   // ── Handlers ──────────────────────────────────────────────────────────────
 
   const handleSaveProfile = async () => {
-    await saveProfile({
-      firstName: formData.firstName || undefined,
-      lastName: formData.lastName || undefined,
-      phone: formData.phone || undefined,
+    const firstName = formData.firstName.trim();
+    const lastName = formData.lastName.trim();
+    const phone = formData.phone.replace(/[\s()-]/g, "");
+    const nameOk = (n: string) => n.length <= 60;
+    if (!nameOk(firstName) || !nameOk(lastName)) {
+      toast({ title: "Error", description: i18n.t("adminSecurity.profile.nameTooLong"), variant: "destructive" });
+      return;
+    }
+    if (phone && !/^\+[1-9]\d{6,14}$/.test(phone)) {
+      toast({ title: "Error", description: i18n.t("adminSecurity.profile.phoneFormat"), variant: "destructive" });
+      return;
+    }
+    const result = await saveProfile({
+      firstName: firstName || undefined,
+      lastName: lastName || undefined,
+      phone: phone || undefined,
       avatarUrl: formData.avatarUrl || undefined,
-      // TODO: include bio, dateOfBirth, gender, location, countryOfOrigin,
-      // website, linkedin, twitter once UpdateAdminProfileInput is extended
-    });
+      // bio, dateOfBirth, gender, location, countryOfOrigin, website, linkedin and twitter are not
+      // stored by the admin account (see the note under the form); they stay local to this page.
+    }).catch(() => null);
+    if (result?.success) fetchProfile();
   };
 
   const handleFileSelected = useCallback(
@@ -239,15 +228,16 @@ export default function Profile() {
     const { currentPassword, newPassword, confirmPassword } = passwordFields;
 
     if (!currentPassword) {
-      setPasswordError("Please enter your current password.");
+      setPasswordError(i18n.t("adminSecurity.errors.passwordRequired"));
       return;
     }
-    if (newPassword.length < 8) {
-      setPasswordError("New password must be at least 8 characters.");
+    const issue = passwordIssue(newPassword);
+    if (issue) {
+      setPasswordError(i18n.t(`setPassword.${issue}`));
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordError("New password and confirmation do not match.");
+      setPasswordError(i18n.t("setPassword.errMismatch"));
       return;
     }
 
@@ -255,6 +245,14 @@ export default function Profile() {
       const result = await changePassword(currentPassword, newPassword);
       if (result.success) {
         setPasswordFields({ currentPassword: "", newPassword: "", confirmPassword: "" });
+        // Every other session of this admin ends at its next refresh, so sign in again here too.
+        toast({
+          title: i18n.t("adminSecurity.password.changedTitle"),
+          description: i18n.t("adminSecurity.password.changedBody"),
+        });
+        clearAllDrafts();
+        logout();
+        navigate("/login");
       }
     } catch {
       // error toast is handled by the hook
@@ -269,51 +267,6 @@ export default function Profile() {
       quietHoursStart: notifPrefs.quietHoursStart || undefined,
       quietHoursEnd: notifPrefs.quietHoursEnd || undefined,
     });
-  };
-
-  // ── 2FA flow ───────────────────────────────────────────────────────────────
-
-  const handle2FaToggle = (checked: boolean) => {
-    if (checked) {
-      setTwoFaStep("choose-method");
-    } else {
-      setTwoFaStep("disable-confirm");
-    }
-  };
-
-  const handleConfirm2FaMethod = async () => {
-    const result = await initEnable(twoFaMethod);
-    if (!result) return;
-    if (twoFaMethod === "APP" && result.qrCode) {
-      setTwoFaQrCode(result.qrCode);
-      setTwoFaStep("show-qr");
-    } else {
-      setTwoFaStep("enter-otp");
-    }
-  };
-
-  const handleVerify2FaOtp = async () => {
-    const result = await verifyCode(twoFaOtp);
-    if (result?.success) {
-      setTwoFaEnabled(true);
-      setTwoFaOtp("");
-      setTwoFaQrCode(null);
-      setTwoFaStep("idle");
-    }
-  };
-
-  const handleDisable2Fa = async () => {
-    const result = await doDisable();
-    if (result?.success) {
-      setTwoFaEnabled(false);
-      setTwoFaStep("idle");
-    }
-  };
-
-  const handleClose2FaDialog = () => {
-    setTwoFaStep("idle");
-    setTwoFaOtp("");
-    setTwoFaQrCode(null);
   };
 
   // ── Download data ──────────────────────────────────────────────────────────
@@ -464,6 +417,7 @@ export default function Profile() {
             <CardHeader>
               <CardTitle>Basic Information</CardTitle>
               <CardDescription>Your personal details used across the platform.</CardDescription>
+              <p className="text-xs text-muted-foreground">{i18n.t("adminSecurity.profile.savedNote")}</p>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -512,7 +466,6 @@ export default function Profile() {
                 />
                 <p className="text-xs text-muted-foreground">
                   {formData.bio.length}/200 characters
-                  {/* TODO: save bio once UpdateAdminProfileInput supports it */}
                 </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -739,7 +692,7 @@ export default function Profile() {
                     {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
-                <p className="text-xs text-muted-foreground">Min 8 characters, include uppercase, lowercase, number, and symbol.</p>
+                <p className="text-xs text-muted-foreground">{i18n.t("setPassword.rules")}</p>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="confirmPassword">Confirm New Password</Label>
@@ -785,50 +738,8 @@ export default function Profile() {
             </CardContent>
           </Card>
 
-          {/* Two-Factor Authentication */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Smartphone className="h-5 w-5" />
-                Two-Factor Authentication
-              </CardTitle>
-              <CardDescription>Add an extra layer of security to your account.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between flex-wrap lg:flex-nowrap gap-3 p-4 border border-border rounded-lg">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 surface-subtle rounded-lg">
-                    <Smartphone className="h-5 w-5 text-muted-foreground" />
-                  </div>
-                  <div>
-                    <p className="font-medium">Two-Factor Authentication</p>
-                    <p className="text-sm text-muted-foreground">
-                      {effectiveTwoFaEnabled
-                        ? "2FA is currently enabled."
-                        : "Use an authenticator app or SMS to generate codes."}
-                    </p>
-                  </div>
-                </div>
-                <Switch
-                  checked={effectiveTwoFaEnabled}
-                  onCheckedChange={handle2FaToggle}
-                  disabled={profileLoading || enabling2fa || disabling2fa}
-                />
-              </div>
-              <div className="flex items-center justify-between flex-wrap lg:flex-nowrap gap-3 p-4 border border-border rounded-lg">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 surface-subtle rounded-lg">
-                    <Mail className="h-5 w-5 text-muted-foreground" />
-                  </div>
-                  <div>
-                    <p className="font-medium">Email Verification</p>
-                    <p className="text-sm text-muted-foreground">Receive codes via email (always on)</p>
-                  </div>
-                </div>
-                <Switch checked={true} disabled />
-              </div>
-            </CardContent>
-          </Card>
+          {/* Two-Factor Authentication (admin operations: app or email codes) */}
+          <AdminTwoFactorCard initialMethod={profile?.twoFactorMethod} onChanged={fetchProfile} />
 
           {/* Active Sessions */}
           <Card>
@@ -1187,145 +1098,6 @@ export default function Profile() {
           </Card>
         </TabsContent>
       </Tabs>
-
-      {/* ── 2FA Dialog ──────────────────────────────────────────────────────── */}
-      <Dialog
-        open={twoFaStep !== "idle"}
-        onOpenChange={(open) => { if (!open) handleClose2FaDialog(); }}
-      >
-        {/* Step: choose method */}
-        {twoFaStep === "choose-method" && (
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Enable Two-Factor Authentication</DialogTitle>
-              <DialogDescription>Choose your preferred 2FA method.</DialogDescription>
-            </DialogHeader>
-            <div className="space-y-3 py-2">
-              <button
-                className={`w-full flex items-center gap-3 p-3 border rounded-lg transition-colors ${twoFaMethod === "APP" ? "border-primary bg-primary/5" : "border-border"}`}
-                onClick={() => setTwoFaMethod("APP")}
-              >
-                <Smartphone className="h-5 w-5" />
-                <div className="text-left">
-                  <p className="font-medium text-sm">Authenticator App</p>
-                  <p className="text-xs text-muted-foreground">Google Authenticator, Authy, etc.</p>
-                </div>
-              </button>
-              <button
-                className={`w-full flex items-center gap-3 p-3 border rounded-lg transition-colors ${twoFaMethod === "SMS" ? "border-primary bg-primary/5" : "border-border"}`}
-                onClick={() => setTwoFaMethod("SMS")}
-              >
-                <Phone className="h-5 w-5" />
-                <div className="text-left">
-                  <p className="font-medium text-sm">SMS</p>
-                  <p className="text-xs text-muted-foreground">Receive a code via text message.</p>
-                </div>
-              </button>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={handleClose2FaDialog}>Cancel</Button>
-              <Button onClick={handleConfirm2FaMethod} disabled={enabling2fa}>
-                {enabling2fa ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Setting up…</> : "Continue"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        )}
-
-        {/* Step: show QR code (APP) */}
-        {twoFaStep === "show-qr" && (
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Scan QR Code</DialogTitle>
-              <DialogDescription>
-                Open your authenticator app and scan the QR code below, then enter the 6-digit code to complete setup.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="flex flex-col items-center gap-4 py-2">
-              {twoFaQrCode && (
-                <img
-                  src={`data:image/png;base64,${twoFaQrCode}`}
-                  alt="2FA QR Code"
-                  className="h-48 w-48 border rounded"
-                />
-              )}
-              <div className="w-full space-y-2">
-                <Label htmlFor="otpInput">Verification Code</Label>
-                <Input
-                  id="otpInput"
-                  placeholder="Enter 6-digit code"
-                  value={twoFaOtp}
-                  onChange={(e) => setTwoFaOtp(e.target.value)}
-                  maxLength={6}
-                  inputMode="numeric"
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={handleClose2FaDialog}>Cancel</Button>
-              <Button
-                onClick={handleVerify2FaOtp}
-                disabled={verifying2fa || twoFaOtp.length < 6}
-              >
-                {verifying2fa ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Verifying…</> : "Verify & Enable"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        )}
-
-        {/* Step: enter OTP (SMS) */}
-        {twoFaStep === "enter-otp" && (
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Enter Verification Code</DialogTitle>
-              <DialogDescription>
-                A verification code has been sent to your registered phone number.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="py-2 space-y-2">
-              <Label htmlFor="smsOtpInput">Verification Code</Label>
-              <Input
-                id="smsOtpInput"
-                placeholder="Enter 6-digit code"
-                value={twoFaOtp}
-                onChange={(e) => setTwoFaOtp(e.target.value)}
-                maxLength={6}
-                inputMode="numeric"
-              />
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={handleClose2FaDialog}>Cancel</Button>
-              <Button
-                onClick={handleVerify2FaOtp}
-                disabled={verifying2fa || twoFaOtp.length < 6}
-              >
-                {verifying2fa ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Verifying…</> : "Verify & Enable"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        )}
-
-        {/* Step: disable confirmation */}
-        {twoFaStep === "disable-confirm" && (
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Disable Two-Factor Authentication</DialogTitle>
-              <DialogDescription>
-                Are you sure you want to disable 2FA? This will make your account less secure.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button variant="outline" onClick={handleClose2FaDialog}>Cancel</Button>
-              <Button
-                variant="destructive"
-                onClick={handleDisable2Fa}
-                disabled={disabling2fa}
-              >
-                {disabling2fa ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Disabling…</> : "Disable 2FA"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        )}
-      </Dialog>
 
       {/* ── Delete Account Dialog ────────────────────────────────────────────── */}
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>

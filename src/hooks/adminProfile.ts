@@ -9,9 +9,6 @@ import {
   updateNotificationPreferences,
   updateAdminPassword,
   requestAdminAvatarUploadUrl,
-  enableTwoFactor,
-  verifyTwoFactor,
-  disableTwoFactor,
 } from "@/services/graphql/admin-management/profile";
 import type {
   AdminProfile,
@@ -19,11 +16,10 @@ import type {
   UpdateAdminProfileInput,
   UpdateNotificationPreferencesInput,
   AdminAvatarUploadUrlResponse,
-  TwoFactorResponse,
-  VerifyTwoFactorResponse,
 } from "@/services/graphql/admin-management/profile";
 import type { AdminCommonResponse } from "@/services/graphql/admin-management/types";
 import { graphqlErrorMessage, graphqlErrorText, safeServerMessage } from "@/lib/graphqlErrors";
+import { adminSecurityMessage } from "@/lib/adminSecurityErrors";
 
 // ── Read hooks ────────────────────────────────────────────────────────────────
 
@@ -96,10 +92,15 @@ export const useUpdateAdminProfile = (): UseUpdateAdminProfileResult => {
         const result = await updateAdminProfile(input);
         if (result.success) {
           toast({ title: "Success", description: safeServerMessage(result.message, "Profile updated") });
+        } else {
+          // A refusal that resolved (not thrown) must never look like a save.
+          const msg = safeServerMessage(result.message, "Failed to update profile");
+          setError(msg);
+          toast({ title: "Error", description: msg, variant: "destructive" });
         }
         return result;
       } catch (err) {
-        const message = graphqlErrorMessage(err, "Failed to update profile");
+        const message = adminSecurityMessage(err, "adminSecurity.errors.profileFailed");
         setError(message);
         toast({ title: "Error", description: message, variant: "destructive" });
         throw err;
@@ -177,16 +178,14 @@ export const useUpdateAdminPassword = (): UseUpdateAdminPasswordResult => {
       setError(null);
       try {
         const result = await updateAdminPassword(currentPassword, newPassword);
-        if (result.success) {
-          toast({ title: "Success", description: safeServerMessage(result.message, "Password updated successfully") });
-        } else {
+        if (!result.success) {
           const msg = safeServerMessage(result.message, "Failed to update password");
           setError(msg);
           toast({ title: "Error", description: msg, variant: "destructive" });
         }
         return result;
       } catch (err) {
-        const message = graphqlErrorMessage(err, "Failed to update password");
+        const message = adminSecurityMessage(err, "adminSecurity.errors.passwordFailed");
         setError(message);
         toast({ title: "Error", description: message, variant: "destructive" });
         throw err;
@@ -244,108 +243,4 @@ export const useAdminAvatarUpload = (): UseAdminAvatarUploadResult => {
   );
 
   return { uploading, error, uploadAvatar };
-};
-
-// ── 2FA ───────────────────────────────────────────────────────────────────────
-
-export interface UseEnableTwoFactorResult {
-  loading: boolean;
-  error: string | null;
-  initEnable: (method: "APP" | "SMS") => Promise<TwoFactorResponse | null>;
-}
-
-export const useEnableTwoFactor = (): UseEnableTwoFactorResult => {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const { toast } = useToast();
-
-  const initEnable = useCallback(
-    async (method: "APP" | "SMS"): Promise<TwoFactorResponse | null> => {
-      setLoading(true);
-      setError(null);
-      try {
-        const result = await enableTwoFactor(method);
-        return result;
-      } catch (err) {
-        const message = graphqlErrorMessage(err, "Failed to enable 2FA");
-        setError(message);
-        toast({ title: "Error", description: message, variant: "destructive" });
-        return null;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [toast],
-  );
-
-  return { loading, error, initEnable };
-};
-
-export interface UseVerifyTwoFactorResult {
-  loading: boolean;
-  error: string | null;
-  verifyCode: (code: string) => Promise<VerifyTwoFactorResponse | null>;
-}
-
-export const useVerifyTwoFactor = (): UseVerifyTwoFactorResult => {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const { toast } = useToast();
-
-  const verifyCode = useCallback(
-    async (code: string): Promise<VerifyTwoFactorResponse | null> => {
-      setLoading(true);
-      setError(null);
-      try {
-        const result = await verifyTwoFactor(code);
-        if (result.success) {
-          toast({ title: "2FA enabled", description: "Two-factor authentication is now active." });
-        }
-        return result;
-      } catch (err) {
-        const message = graphqlErrorMessage(err, "Failed to verify code");
-        setError(message);
-        toast({ title: "Error", description: message, variant: "destructive" });
-        return null;
-      } finally {
-        setLoading(false);
-      }
-    },
-    [toast],
-  );
-
-  return { loading, error, verifyCode };
-};
-
-export interface UseDisableTwoFactorResult {
-  loading: boolean;
-  error: string | null;
-  doDisable: () => Promise<AdminCommonResponse | null>;
-}
-
-export const useDisableTwoFactor = (): UseDisableTwoFactorResult => {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const { toast } = useToast();
-
-  const doDisable = useCallback(async (): Promise<AdminCommonResponse | null> => {
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await disableTwoFactor();
-      if (result.success) {
-        toast({ title: "2FA disabled", description: "Two-factor authentication has been disabled." });
-      }
-      return result;
-    } catch (err) {
-      const message = graphqlErrorMessage(err, "Failed to disable 2FA");
-      setError(message);
-      toast({ title: "Error", description: message, variant: "destructive" });
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  }, [toast]);
-
-  return { loading, error, doDisable };
 };
