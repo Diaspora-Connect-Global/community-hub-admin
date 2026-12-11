@@ -56,6 +56,14 @@ describe("two-step verification recommendation", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("does not show on Profile itself and is not marked as seen there", async () => {
+    status.mockResolvedValue({ method: "NONE", totpSetupPending: false });
+    renderModal("/profile?tab=security");
+    await waitFor(() => expect(status).toHaveBeenCalled());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(isTwoFactorReminderDismissed()).toBe(false);
+  });
+
   it("does not show when the status cannot be read", async () => {
     status.mockRejectedValue(new Error("down"));
     renderModal();
