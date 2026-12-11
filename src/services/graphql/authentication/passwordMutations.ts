@@ -1,61 +1,42 @@
 import { graphqlRequest } from "@/services/graphql/client";
 
-const FORGOT_PASSWORD = `
-  mutation ForgotPassword($email: String!) {
-    forgotPassword(email: $email)
+const REQUEST_ADMIN_PASSWORD_RESET = `
+  mutation RequestAdminPasswordReset($email: String!) {
+    requestAdminPasswordReset(email: $email)
   }
 `;
 
-const RESET_PASSWORD = `
-  mutation ResetPassword($email: String!, $resetCode: String!, $newPassword: String!) {
-    resetPassword(email: $email, resetCode: $resetCode, newPassword: $newPassword)
+const RESET_ADMIN_PASSWORD = `
+  mutation ResetAdminPassword($email: String!, $code: String!, $newPassword: String!) {
+    resetAdminPassword(email: $email, code: $code, newPassword: $newPassword)
   }
 `;
 
 /**
- * Request a password-reset code by email.
- *
- * The gateway always responds with a human-readable status STRING — never throws for a
- * missing account (to avoid email enumeration): "Password reset instructions sent to …"
- * on success, "Password reset failed: …" on error. Use {@link passwordMutationError} to branch.
+ * Ask for an admin password-reset code by email. Admin accounts only (never the user account
+ * that may share the address). Always answers true, whether or not an admin uses the address,
+ * so it cannot be used to find out who is an admin; a throttled caller gets RATE_LIMITED.
  */
-export async function forgotPasswordMutation(email: string): Promise<string> {
-  const data = await graphqlRequest<{ forgotPassword: string }, { email: string }>(
-    FORGOT_PASSWORD,
+export async function requestAdminPasswordResetMutation(email: string): Promise<boolean> {
+  const data = await graphqlRequest<{ requestAdminPasswordReset: boolean }, { email: string }>(
+    REQUEST_ADMIN_PASSWORD_RESET,
     { email },
   );
-  return data.forgotPassword;
+  return data.requestAdminPasswordReset === true;
 }
 
 /**
- * Complete a password reset using the emailed code.
- *
- * Returns the gateway's status string ("Password reset successfully! …" on success,
- * "Password reset failed: …" on error). Use {@link passwordMutationError} to branch.
+ * Complete an admin password reset with the emailed code. A refusal is a GraphQL error whose
+ * extensions.code is ADMIN_RESET_CODE_INVALID, ADMIN_PASSWORD_WEAK or RATE_LIMITED.
  */
-export async function resetPasswordMutation(input: {
+export async function resetAdminPasswordMutation(input: {
   email: string;
-  resetCode: string;
+  code: string;
   newPassword: string;
-}): Promise<string> {
+}): Promise<boolean> {
   const data = await graphqlRequest<
-    { resetPassword: string },
-    { email: string; resetCode: string; newPassword: string }
-  >(RESET_PASSWORD, input);
-  return data.resetPassword;
-}
-
-/**
- * The forgotPassword / resetPassword gateway mutations signal failure with a
- * "Password reset failed: …" status string rather than throwing. Returns the cleaned-up
- * error message when the result represents a failure, or null when it represents success.
- */
-export function passwordMutationError(result: string): string | null {
-  if (/reset failed/i.test(result)) {
-    return (
-      result.replace(/^Password reset failed:\s*/i, "").trim() ||
-      "Request failed. Please try again."
-    );
-  }
-  return null;
+    { resetAdminPassword: boolean },
+    { email: string; code: string; newPassword: string }
+  >(RESET_ADMIN_PASSWORD, input);
+  return data.resetAdminPassword === true;
 }

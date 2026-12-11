@@ -771,7 +771,7 @@
     "sendCode": "Code senden",
     "sending": "Wird gesendet…",
     "haveCode": "Ich habe bereits einen Code",
-    "codeSent": "Falls zu dieser E-Mail-Adresse ein Konto existiert, wurde ein Code gesendet.",
+    "codeSent": "Falls ein Admin-Konto diese E-Mail-Adresse verwendet, haben wir einen Code gesendet.",
     "code": "Einmalcode",
     "newPassword": "Neues Passwort",
     "confirmPassword": "Neues Passwort bestätigen",
@@ -797,7 +797,8 @@
     "errGeneric": "Ihr Passwort konnte nicht festgelegt werden. Bitte versuchen Sie es erneut.",
     "errSend": "Der Code konnte nicht gesendet werden. Bitte versuchen Sie es erneut.",
     "successTitle": "Passwort festgelegt",
-    "successBody": "Ihr Passwort wurde festgelegt. Melden Sie sich mit Ihrem neuen Passwort an."
+    "successBody": "Ihr Passwort wurde festgelegt. Melden Sie sich mit Ihrem neuen Passwort an.",
+    "errRateLimited": "Zu viele Versuche. Bitte warten Sie eine Minute und versuchen Sie es erneut."
   },
   "rolePermissions": {
     "posts": {
@@ -1060,6 +1061,90 @@
       "MEMBER_ANNOUNCEMENT_NO_RECIPIENTS": "Es gibt keine weiteren aktiven Mitglieder, die Sie benachrichtigen können.",
       "MEMBER_ANNOUNCEMENT_UNAVAILABLE": "Nachrichten sind vorübergehend nicht verfügbar. Bitte versuchen Sie es gleich noch einmal.",
       "GENERIC": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+    }
+  },
+  "adminSecurity": {
+    "codeLabel": "6-stelliger Code",
+    "retry": "Erneut versuchen",
+    "currentPassword": "Aktuelles Passwort",
+    "login": {
+      "title": "Bestätigung in zwei Schritten",
+      "subtitle": "Noch ein Schritt, um die Anmeldung abzuschließen.",
+      "emailPrompt": "Wir haben einen Code an {{email}} gesendet",
+      "totpPrompt": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein",
+      "verify": "Bestätigen und anmelden",
+      "verifying": "Wird geprüft…",
+      "back": "Zurück zum Passwort",
+      "resend": "Neuen Code senden",
+      "resendIn": "Neuen Code senden in {{seconds}} s",
+      "resent": "Ein neuer Code ist unterwegs."
+    },
+    "errors": {
+      "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+      "codeFormat": "Geben Sie den 6-stelligen Code ein.",
+      "passwordRequired": "Geben Sie Ihr aktuelles Passwort ein.",
+      "profileFailed": "Ihre Angaben konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+      "passwordFailed": "Ihr Passwort konnte nicht geändert werden. Bitte versuchen Sie es erneut.",
+      "ADMIN_2FA_CODE_INVALID": "Dieser Code ist nicht korrekt. Prüfen Sie ihn und versuchen Sie es erneut.",
+      "ADMIN_2FA_CODE_EXPIRED": "Diese Anmeldung ist abgelaufen. Geben Sie Ihr Passwort erneut ein.",
+      "ADMIN_2FA_TOO_MANY_ATTEMPTS": "Zu viele falsche Codes. Warten Sie einige Minuten und melden Sie sich erneut an.",
+      "ADMIN_2FA_RESEND_COOLDOWN": "Bitte warten Sie einen Moment, bevor Sie einen weiteren Code anfordern.",
+      "ADMIN_2FA_ALREADY_ENABLED": "Die Bestätigung in zwei Schritten ist bereits aktiv. Schalten Sie sie zuerst aus, um die Methode zu ändern.",
+      "ADMIN_2FA_NOT_ENABLED": "Die Bestätigung in zwei Schritten ist nicht aktiviert.",
+      "ADMIN_2FA_SETUP_NOT_STARTED": "Die Einrichtung wurde nicht gestartet oder ist abgelaufen. Beginnen Sie erneut.",
+      "ADMIN_2FA_UNAVAILABLE": "Die Bestätigung in zwei Schritten ist derzeit nicht verfügbar. Bitte versuchen Sie es in Kürze erneut.",
+      "ADMIN_PASSWORD_INCORRECT": "Das aktuelle Passwort ist nicht korrekt.",
+      "ADMIN_PASSWORD_WEAK": "Dieses Passwort ist zu schwach oder zu verbreitet. Wählen Sie ein anderes.",
+      "ADMIN_PROFILE_INVALID": "Prüfen Sie Namen und Telefonnummer. Verwenden Sie eine internationale Nummer wie +233201234567.",
+      "ADMIN_RESET_CODE_INVALID": "Dieser Code ist ungültig, abgelaufen oder wurde bereits verwendet. Senden Sie einen neuen Code und versuchen Sie es erneut.",
+      "ADMIN_ACCOUNT_LOCKED": "Dieses Konto ist nach zu vielen Versuchen vorübergehend gesperrt. Versuchen Sie es später erneut.",
+      "RATE_LIMITED": "Zu viele Versuche. Bitte warten Sie eine Minute und versuchen Sie es erneut."
+    },
+    "password": {
+      "changedTitle": "Passwort geändert",
+      "changedBody": "Bitte melden Sie sich mit Ihrem neuen Passwort erneut an."
+    },
+    "profile": {
+      "nameTooLong": "Namen dürfen höchstens 60 Zeichen lang sein.",
+      "phoneFormat": "Geben Sie die Telefonnummer im internationalen Format ein, zum Beispiel +233201234567.",
+      "savedNote": "Name und Telefonnummer werden in Ihrem Admin-Konto gespeichert. Die übrigen Angaben auf dieser Seite bleiben nur in diesem Browser."
+    },
+    "twoFactor": {
+      "title": "Zwei-Faktor-Authentifizierung",
+      "description": "Verlangt beim Anmelden einen zweiten Code, damit ein gestohlenes Passwort allein nicht ausreicht.",
+      "statusLabel": "Aktuelle Methode",
+      "methodOff": "Aus",
+      "methodApp": "Authenticator-App",
+      "methodEmail": "E-Mail-Codes",
+      "loading": "Wird geprüft…",
+      "turnOff": "Ausschalten",
+      "useApp": "Authenticator-App verwenden",
+      "switchToApp": "Zur Authenticator-App wechseln",
+      "appExplain": "Eine kostenlose App auf Ihrem Telefon (Google Authenticator, Authy, Microsoft Authenticator) zeigt alle 30 Sekunden einen neuen Code. Funktioniert ohne Netz.",
+      "useEmail": "E-Mail-Codes verwenden",
+      "emailExplain": "Bei jeder Anmeldung senden wir einen 6-stelligen Code an Ihre Admin-Adresse. Einfach, aber Sie brauchen Ihr Postfach.",
+      "appTitle": "Authenticator-App einrichten",
+      "appSteps": "Scannen Sie den QR-Code mit Ihrer App und geben Sie dann den angezeigten 6-stelligen Code ein.",
+      "preparing": "Ihr Code wird vorbereitet…",
+      "qrAlt": "QR-Code zum Scannen mit Ihrer Authenticator-App",
+      "secretHelp": "Scannen nicht möglich? Geben Sie stattdessen diesen Schlüssel in Ihre App ein.",
+      "secretLabel": "Einrichtungsschlüssel",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren nicht möglich. Markieren Sie den Schlüssel und kopieren Sie ihn manuell.",
+      "confirmEnable": "Bestätigen und aktivieren",
+      "enabledTitle": "Zwei-Faktor-Anmeldung ist aktiv",
+      "enabledApp": "Ab jetzt benötigen Sie zum Anmelden einen Code aus Ihrer Authenticator-App.",
+      "enabledEmail": "Ab jetzt senden wir Ihnen bei jeder Anmeldung einen Code per E-Mail.",
+      "disabledTitle": "Zwei-Faktor-Anmeldung ist aus",
+      "disabledBody": "Ihr Konto ist jetzt nur noch durch Ihr Passwort geschützt.",
+      "emailTitle": "E-Mail-Codes aktivieren",
+      "emailSent": "Wir haben einen Code an {{email}} gesendet. Geben Sie ihn unten ein.",
+      "emailSending": "Ein Code wird an Ihre E-Mail gesendet…",
+      "disableTitle": "Zwei-Faktor-Anmeldung ausschalten",
+      "disableAppHelp": "Geben Sie Ihr Passwort und den aktuellen Code aus Ihrer Authenticator-App ein.",
+      "disableEmailHelp": "Geben Sie Ihr Passwort ein, fordern Sie einen Code per E-Mail an und geben Sie diesen ein.",
+      "sendCode": "Code senden"
     }
   }
 }

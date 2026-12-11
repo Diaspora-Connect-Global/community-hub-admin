@@ -1275,7 +1275,7 @@
     "sendCode": "Send me a code",
     "sending": "Sending…",
     "haveCode": "I already have a code",
-    "codeSent": "If an account exists for this email address, a code has been sent.",
+    "codeSent": "If an admin account uses this email, we've sent a code.",
     "code": "One-time code",
     "newPassword": "New password",
     "confirmPassword": "Confirm new password",
@@ -1301,7 +1301,8 @@
     "errGeneric": "We could not set your password. Please try again.",
     "errSend": "We could not send the code. Please try again.",
     "successTitle": "Password set",
-    "successBody": "Your password has been set. Sign in with your new password."
+    "successBody": "Your password has been set. Sign in with your new password.",
+    "errRateLimited": "Too many attempts. Please wait a minute and try again."
   },
   "rolePermissions": {
     "posts": {
@@ -1564,6 +1565,90 @@
       "MEMBER_ANNOUNCEMENT_NO_RECIPIENTS": "There are no other active members to message.",
       "MEMBER_ANNOUNCEMENT_UNAVAILABLE": "Messaging is temporarily unavailable. Please try again in a moment.",
       "GENERIC": "Something went wrong. Please try again."
+    }
+  },
+  "adminSecurity": {
+    "codeLabel": "6-digit code",
+    "retry": "Try again",
+    "currentPassword": "Current password",
+    "login": {
+      "title": "Two-step verification",
+      "subtitle": "One more step to finish signing in.",
+      "emailPrompt": "We sent a code to {{email}}",
+      "totpPrompt": "Enter the 6-digit code from your authenticator app",
+      "verify": "Verify and sign in",
+      "verifying": "Verifying…",
+      "back": "Back to password",
+      "resend": "Send a new code",
+      "resendIn": "Send a new code in {{seconds}}s",
+      "resent": "A new code is on its way."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "codeFormat": "Enter the 6-digit code.",
+      "passwordRequired": "Enter your current password.",
+      "profileFailed": "We could not save your details. Please try again.",
+      "passwordFailed": "We could not change your password. Please try again.",
+      "ADMIN_2FA_CODE_INVALID": "That code is not correct. Check it and try again.",
+      "ADMIN_2FA_CODE_EXPIRED": "This sign-in expired. Enter your password again.",
+      "ADMIN_2FA_TOO_MANY_ATTEMPTS": "Too many wrong codes. Wait a few minutes, then sign in again.",
+      "ADMIN_2FA_RESEND_COOLDOWN": "Please wait a moment before asking for another code.",
+      "ADMIN_2FA_ALREADY_ENABLED": "Two-factor sign-in is already on. Turn it off first to change the method.",
+      "ADMIN_2FA_NOT_ENABLED": "Two-factor sign-in is not turned on.",
+      "ADMIN_2FA_SETUP_NOT_STARTED": "Setup has not been started or it timed out. Start again.",
+      "ADMIN_2FA_UNAVAILABLE": "Two-step verification is not available right now. Please try again shortly.",
+      "ADMIN_PASSWORD_INCORRECT": "The current password is not correct.",
+      "ADMIN_PASSWORD_WEAK": "That password is too weak or too common. Choose a different one.",
+      "ADMIN_PROFILE_INVALID": "Check your name and phone number. Use an international number like +233201234567.",
+      "ADMIN_RESET_CODE_INVALID": "This code is invalid, has expired or was already used. Send a new code and try again.",
+      "ADMIN_ACCOUNT_LOCKED": "This account is temporarily locked after too many attempts. Try again later.",
+      "RATE_LIMITED": "Too many attempts. Please wait a minute and try again."
+    },
+    "password": {
+      "changedTitle": "Password changed",
+      "changedBody": "Please sign in again with your new password."
+    },
+    "profile": {
+      "nameTooLong": "Names can be at most 60 characters.",
+      "phoneFormat": "Enter the phone number in international format, for example +233201234567.",
+      "savedNote": "Your name and phone are saved to your admin account. The other details on this page stay in this browser only."
+    },
+    "twoFactor": {
+      "title": "Two-factor authentication",
+      "description": "Asks for a second code when you sign in, so a stolen password alone is not enough.",
+      "statusLabel": "Current method",
+      "methodOff": "Off",
+      "methodApp": "Authenticator app",
+      "methodEmail": "Email codes",
+      "loading": "Checking…",
+      "turnOff": "Turn off",
+      "useApp": "Use an authenticator app",
+      "switchToApp": "Switch to an authenticator app",
+      "appExplain": "A free app on your phone (Google Authenticator, Authy, Microsoft Authenticator) shows a new code every 30 seconds. Works without a signal.",
+      "useEmail": "Use email codes",
+      "emailExplain": "We email a 6-digit code to your admin address each time you sign in. Simple, but needs your inbox.",
+      "appTitle": "Set up an authenticator app",
+      "appSteps": "Scan the QR code with your app, then enter the 6-digit code it shows.",
+      "preparing": "Preparing your code…",
+      "qrAlt": "QR code to scan with your authenticator app",
+      "secretHelp": "Can't scan? Type this key into your app instead.",
+      "secretLabel": "Setup key",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Could not copy. Select the key and copy it by hand.",
+      "confirmEnable": "Confirm and turn on",
+      "enabledTitle": "Two-factor sign-in is on",
+      "enabledApp": "From now on you will need a code from your authenticator app to sign in.",
+      "enabledEmail": "From now on we will email you a code each time you sign in.",
+      "disabledTitle": "Two-factor sign-in is off",
+      "disabledBody": "Your account is now protected by your password alone.",
+      "emailTitle": "Turn on email codes",
+      "emailSent": "We sent a code to {{email}}. Enter it below.",
+      "emailSending": "Sending a code to your email…",
+      "disableTitle": "Turn off two-factor sign-in",
+      "disableAppHelp": "Enter your password and the current code from your authenticator app.",
+      "disableEmailHelp": "Enter your password, ask for a code by email, then enter that code.",
+      "sendCode": "Send code"
     }
   }
 }

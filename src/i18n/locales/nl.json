@@ -771,7 +771,7 @@
     "sendCode": "Stuur me een code",
     "sending": "Verzenden…",
     "haveCode": "Ik heb al een code",
-    "codeSent": "Als er een account bestaat voor dit e-mailadres, is er een code verstuurd.",
+    "codeSent": "Als een beheerdersaccount dit e-mailadres gebruikt, hebben we een code gestuurd.",
     "code": "Eenmalige code",
     "newPassword": "Nieuw wachtwoord",
     "confirmPassword": "Nieuw wachtwoord bevestigen",
@@ -797,7 +797,8 @@
     "errGeneric": "We konden je wachtwoord niet instellen. Probeer het opnieuw.",
     "errSend": "We konden de code niet versturen. Probeer het opnieuw.",
     "successTitle": "Wachtwoord ingesteld",
-    "successBody": "Je wachtwoord is ingesteld. Log in met je nieuwe wachtwoord."
+    "successBody": "Je wachtwoord is ingesteld. Log in met je nieuwe wachtwoord.",
+    "errRateLimited": "Te veel pogingen. Wacht een minuut en probeer het opnieuw."
   },
   "rolePermissions": {
     "posts": {
@@ -1060,6 +1061,90 @@
       "MEMBER_ANNOUNCEMENT_NO_RECIPIENTS": "Er zijn geen andere actieve leden om een bericht naar te sturen.",
       "MEMBER_ANNOUNCEMENT_UNAVAILABLE": "Berichten versturen is tijdelijk niet beschikbaar. Probeer het zo meteen opnieuw.",
       "GENERIC": "Er ging iets mis. Probeer het opnieuw."
+    }
+  },
+  "adminSecurity": {
+    "codeLabel": "Code van 6 cijfers",
+    "retry": "Opnieuw proberen",
+    "currentPassword": "Huidig wachtwoord",
+    "login": {
+      "title": "Verificatie in twee stappen",
+      "subtitle": "Nog één stap om het inloggen af te ronden.",
+      "emailPrompt": "We hebben een code gestuurd naar {{email}}",
+      "totpPrompt": "Voer de code van 6 cijfers uit je authenticator-app in",
+      "verify": "Verifiëren en inloggen",
+      "verifying": "Controleren…",
+      "back": "Terug naar wachtwoord",
+      "resend": "Nieuwe code sturen",
+      "resendIn": "Nieuwe code over {{seconds}} s",
+      "resent": "Er is een nieuwe code onderweg."
+    },
+    "errors": {
+      "generic": "Er ging iets mis. Probeer het opnieuw.",
+      "codeFormat": "Voer de code van 6 cijfers in.",
+      "passwordRequired": "Voer je huidige wachtwoord in.",
+      "profileFailed": "We konden je gegevens niet opslaan. Probeer het opnieuw.",
+      "passwordFailed": "We konden je wachtwoord niet wijzigen. Probeer het opnieuw.",
+      "ADMIN_2FA_CODE_INVALID": "Die code klopt niet. Controleer hem en probeer het opnieuw.",
+      "ADMIN_2FA_CODE_EXPIRED": "Deze inlogpoging is verlopen. Voer je wachtwoord opnieuw in.",
+      "ADMIN_2FA_TOO_MANY_ATTEMPTS": "Te veel foute codes. Wacht een paar minuten en log opnieuw in.",
+      "ADMIN_2FA_RESEND_COOLDOWN": "Wacht even voordat je een nieuwe code aanvraagt.",
+      "ADMIN_2FA_ALREADY_ENABLED": "Verificatie in twee stappen staat al aan. Zet haar eerst uit om de methode te wijzigen.",
+      "ADMIN_2FA_NOT_ENABLED": "Verificatie in twee stappen staat niet aan.",
+      "ADMIN_2FA_SETUP_NOT_STARTED": "De instelling is niet gestart of verlopen. Begin opnieuw.",
+      "ADMIN_2FA_UNAVAILABLE": "Verificatie in twee stappen is nu niet beschikbaar. Probeer het straks opnieuw.",
+      "ADMIN_PASSWORD_INCORRECT": "Het huidige wachtwoord klopt niet.",
+      "ADMIN_PASSWORD_WEAK": "Dat wachtwoord is te zwak of te gewoon. Kies een ander wachtwoord.",
+      "ADMIN_PROFILE_INVALID": "Controleer je naam en telefoonnummer. Gebruik een internationaal nummer zoals +233201234567.",
+      "ADMIN_RESET_CODE_INVALID": "Deze code is ongeldig, verlopen of al gebruikt. Stuur een nieuwe code en probeer het opnieuw.",
+      "ADMIN_ACCOUNT_LOCKED": "Dit account is tijdelijk geblokkeerd na te veel pogingen. Probeer het later opnieuw.",
+      "RATE_LIMITED": "Te veel pogingen. Wacht een minuut en probeer het opnieuw."
+    },
+    "password": {
+      "changedTitle": "Wachtwoord gewijzigd",
+      "changedBody": "Log opnieuw in met je nieuwe wachtwoord."
+    },
+    "profile": {
+      "nameTooLong": "Namen mogen maximaal 60 tekens lang zijn.",
+      "phoneFormat": "Voer het telefoonnummer in internationaal formaat in, bijvoorbeeld +233201234567.",
+      "savedNote": "Je naam en telefoonnummer worden bewaard in je beheerdersaccount. De overige gegevens op deze pagina blijven alleen in deze browser."
+    },
+    "twoFactor": {
+      "title": "Tweestapsverificatie",
+      "description": "Vraagt bij het inloggen om een tweede code, zodat een gestolen wachtwoord niet genoeg is.",
+      "statusLabel": "Huidige methode",
+      "methodOff": "Uit",
+      "methodApp": "Authenticator-app",
+      "methodEmail": "Codes per e-mail",
+      "loading": "Controleren…",
+      "turnOff": "Uitzetten",
+      "useApp": "Een authenticator-app gebruiken",
+      "switchToApp": "Overstappen op een authenticator-app",
+      "appExplain": "Een gratis app op je telefoon (Google Authenticator, Authy, Microsoft Authenticator) toont elke 30 seconden een nieuwe code. Werkt zonder bereik.",
+      "useEmail": "Codes per e-mail gebruiken",
+      "emailExplain": "We mailen bij elke aanmelding een code van 6 cijfers naar je beheerdersadres. Eenvoudig, maar je hebt je inbox nodig.",
+      "appTitle": "Een authenticator-app instellen",
+      "appSteps": "Scan de QR-code met je app en voer dan de getoonde code van 6 cijfers in.",
+      "preparing": "Je code wordt voorbereid…",
+      "qrAlt": "QR-code om te scannen met je authenticator-app",
+      "secretHelp": "Scannen lukt niet? Typ dan deze sleutel in je app.",
+      "secretLabel": "Instelsleutel",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd",
+      "copyFailed": "Kopiëren mislukt. Selecteer de sleutel en kopieer hem zelf.",
+      "confirmEnable": "Bevestigen en aanzetten",
+      "enabledTitle": "Tweestapsinloggen staat aan",
+      "enabledApp": "Voortaan heb je een code uit je authenticator-app nodig om in te loggen.",
+      "enabledEmail": "Voortaan mailen we je bij elke aanmelding een code.",
+      "disabledTitle": "Tweestapsinloggen staat uit",
+      "disabledBody": "Je account wordt nu alleen door je wachtwoord beschermd.",
+      "emailTitle": "Codes per e-mail aanzetten",
+      "emailSent": "We hebben een code gestuurd naar {{email}}. Voer hem hieronder in.",
+      "emailSending": "Er wordt een code naar je e-mail gestuurd…",
+      "disableTitle": "Tweestapsinloggen uitzetten",
+      "disableAppHelp": "Voer je wachtwoord en de huidige code uit je authenticator-app in.",
+      "disableEmailHelp": "Voer je wachtwoord in, vraag een code per e-mail aan en voer die in.",
+      "sendCode": "Code sturen"
     }
   }
 }

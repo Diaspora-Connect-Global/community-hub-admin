@@ -771,7 +771,7 @@
     "sendCode": "Enviarme un código",
     "sending": "Enviando…",
     "haveCode": "Ya tengo un código",
-    "codeSent": "Si existe una cuenta con este correo electrónico, se ha enviado un código.",
+    "codeSent": "Si una cuenta de administrador usa este correo, hemos enviado un código.",
     "code": "Código de un solo uso",
     "newPassword": "Nueva contraseña",
     "confirmPassword": "Confirmar nueva contraseña",
@@ -797,7 +797,8 @@
     "errGeneric": "No hemos podido establecer tu contraseña. Inténtalo de nuevo.",
     "errSend": "No hemos podido enviar el código. Inténtalo de nuevo.",
     "successTitle": "Contraseña establecida",
-    "successBody": "Tu contraseña se ha establecido. Inicia sesión con tu nueva contraseña."
+    "successBody": "Tu contraseña se ha establecido. Inicia sesión con tu nueva contraseña.",
+    "errRateLimited": "Demasiados intentos. Espera un minuto e inténtalo de nuevo."
   },
   "rolePermissions": {
     "posts": {
@@ -1060,6 +1061,90 @@
       "MEMBER_ANNOUNCEMENT_NO_RECIPIENTS": "No hay otros miembros activos a quienes escribir.",
       "MEMBER_ANNOUNCEMENT_UNAVAILABLE": "El envío de mensajes no está disponible temporalmente. Inténtalo de nuevo en un momento.",
       "GENERIC": "Algo salió mal. Inténtalo de nuevo."
+    }
+  },
+  "adminSecurity": {
+    "codeLabel": "Código de 6 dígitos",
+    "retry": "Reintentar",
+    "currentPassword": "Contraseña actual",
+    "login": {
+      "title": "Verificación en dos pasos",
+      "subtitle": "Un paso más para terminar de iniciar sesión.",
+      "emailPrompt": "Hemos enviado un código a {{email}}",
+      "totpPrompt": "Introduce el código de 6 dígitos de tu aplicación de autenticación",
+      "verify": "Verificar e iniciar sesión",
+      "verifying": "Verificando…",
+      "back": "Volver a la contraseña",
+      "resend": "Enviar un código nuevo",
+      "resendIn": "Código nuevo en {{seconds}} s",
+      "resent": "Un código nuevo está en camino."
+    },
+    "errors": {
+      "generic": "Algo salió mal. Inténtalo de nuevo.",
+      "codeFormat": "Introduce el código de 6 dígitos.",
+      "passwordRequired": "Introduce tu contraseña actual.",
+      "profileFailed": "No hemos podido guardar tus datos. Inténtalo de nuevo.",
+      "passwordFailed": "No hemos podido cambiar tu contraseña. Inténtalo de nuevo.",
+      "ADMIN_2FA_CODE_INVALID": "Ese código no es correcto. Compruébalo e inténtalo de nuevo.",
+      "ADMIN_2FA_CODE_EXPIRED": "Este inicio de sesión ha caducado. Introduce tu contraseña de nuevo.",
+      "ADMIN_2FA_TOO_MANY_ATTEMPTS": "Demasiados códigos incorrectos. Espera unos minutos e inicia sesión de nuevo.",
+      "ADMIN_2FA_RESEND_COOLDOWN": "Espera un momento antes de pedir otro código.",
+      "ADMIN_2FA_ALREADY_ENABLED": "La verificación en dos pasos ya está activa. Desactívala primero para cambiar el método.",
+      "ADMIN_2FA_NOT_ENABLED": "La verificación en dos pasos no está activada.",
+      "ADMIN_2FA_SETUP_NOT_STARTED": "La configuración no se ha iniciado o ha caducado. Empieza de nuevo.",
+      "ADMIN_2FA_UNAVAILABLE": "La verificación en dos pasos no está disponible ahora. Inténtalo de nuevo en breve.",
+      "ADMIN_PASSWORD_INCORRECT": "La contraseña actual no es correcta.",
+      "ADMIN_PASSWORD_WEAK": "Esa contraseña es demasiado débil o común. Elige otra.",
+      "ADMIN_PROFILE_INVALID": "Revisa tu nombre y teléfono. Usa un número internacional como +233201234567.",
+      "ADMIN_RESET_CODE_INVALID": "Este código no es válido, ha caducado o ya se usó. Envía un código nuevo e inténtalo de nuevo.",
+      "ADMIN_ACCOUNT_LOCKED": "Esta cuenta está bloqueada temporalmente tras demasiados intentos. Inténtalo más tarde.",
+      "RATE_LIMITED": "Demasiados intentos. Espera un minuto e inténtalo de nuevo."
+    },
+    "password": {
+      "changedTitle": "Contraseña cambiada",
+      "changedBody": "Inicia sesión de nuevo con tu nueva contraseña."
+    },
+    "profile": {
+      "nameTooLong": "Los nombres pueden tener 60 caracteres como máximo.",
+      "phoneFormat": "Introduce el teléfono en formato internacional, por ejemplo +233201234567.",
+      "savedNote": "Tu nombre y teléfono se guardan en tu cuenta de administrador. Los demás datos de esta página solo se quedan en este navegador."
+    },
+    "twoFactor": {
+      "title": "Autenticación de dos factores",
+      "description": "Pide un segundo código al iniciar sesión, así una contraseña robada no basta.",
+      "statusLabel": "Método actual",
+      "methodOff": "Desactivada",
+      "methodApp": "Aplicación de autenticación",
+      "methodEmail": "Códigos por correo",
+      "loading": "Comprobando…",
+      "turnOff": "Desactivar",
+      "useApp": "Usar una aplicación de autenticación",
+      "switchToApp": "Cambiar a una aplicación de autenticación",
+      "appExplain": "Una aplicación gratuita en tu teléfono (Google Authenticator, Authy, Microsoft Authenticator) muestra un código nuevo cada 30 segundos. Funciona sin cobertura.",
+      "useEmail": "Usar códigos por correo",
+      "emailExplain": "Enviamos un código de 6 dígitos a tu correo de administrador en cada inicio de sesión. Sencillo, pero necesitas tu bandeja de entrada.",
+      "appTitle": "Configurar una aplicación de autenticación",
+      "appSteps": "Escanea el código QR con tu aplicación y luego introduce el código de 6 dígitos que muestra.",
+      "preparing": "Preparando tu código…",
+      "qrAlt": "Código QR para escanear con tu aplicación de autenticación",
+      "secretHelp": "¿No puedes escanear? Introduce esta clave en tu aplicación.",
+      "secretLabel": "Clave de configuración",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar. Selecciona la clave y cópiala a mano.",
+      "confirmEnable": "Confirmar y activar",
+      "enabledTitle": "El inicio de sesión de dos factores está activado",
+      "enabledApp": "A partir de ahora necesitarás un código de tu aplicación de autenticación para iniciar sesión.",
+      "enabledEmail": "A partir de ahora te enviaremos un código por correo en cada inicio de sesión.",
+      "disabledTitle": "El inicio de sesión de dos factores está desactivado",
+      "disabledBody": "Tu cuenta ahora solo está protegida por tu contraseña.",
+      "emailTitle": "Activar códigos por correo",
+      "emailSent": "Hemos enviado un código a {{email}}. Introdúcelo abajo.",
+      "emailSending": "Enviando un código a tu correo…",
+      "disableTitle": "Desactivar el inicio de sesión de dos factores",
+      "disableAppHelp": "Introduce tu contraseña y el código actual de tu aplicación de autenticación.",
+      "disableEmailHelp": "Introduce tu contraseña, pide un código por correo y luego introdúcelo.",
+      "sendCode": "Enviar código"
     }
   }
 }

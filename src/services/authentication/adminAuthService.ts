@@ -7,6 +7,12 @@ import {
   type AdminLoginInput,
   type AdminUserInfo,
 } from "@/services/graphql/authentication/adminLogin";
+import {
+  completeAdminTwoFactorLoginMutation,
+  resendAdminTwoFactorLoginCodeMutation,
+  type AdminTwoFactorCodeSent,
+} from "@/services/graphql/authentication/adminTwoFactorLogin";
+import type { AdminLoginResponse } from "@/services/graphql/authentication/adminLogin";
 import { adminRefreshTokenMutation } from "@/services/graphql/authentication/adminRefreshToken";
 import { useAuthStore, getAccessToken, waitForAuthHydration } from "@/stores/authStore";
 import {
@@ -49,10 +55,20 @@ export async function getOrRefreshSession(): Promise<boolean> {
   return _refreshPromise;
 }
 
+/** The password was right but a second step is needed; hold this only in component state. */
+export interface TwoFactorChallenge {
+  token: string;
+  method: "EMAIL" | "TOTP";
+  /** Masked address the code went to (EMAIL only). */
+  emailMasked: string | null;
+}
+
 export interface LoginResult {
   success: boolean;
   admin: AdminUserInfo | null;
   error?: string | null;
+  /** Set instead of tokens when the account has two-step verification. */
+  twoFactor?: TwoFactorChallenge;
 }
 
 /**
@@ -61,6 +77,44 @@ export interface LoginResult {
  */
 export async function adminLogin(input: AdminLoginInput): Promise<LoginResult> {
   const result = await adminLoginMutation(input);
+
+  if (result.requiresTwoFactor) {
+    // No tokens yet: do not touch the stored session.
+    if (!result.twoFactorToken) {
+      return { success: false, admin: null, error: "Invalid login response." };
+    }
+    return {
+      success: false,
+      admin: null,
+      twoFactor: {
+        token: result.twoFactorToken,
+        method: result.twoFactorMethod === "TOTP" ? "TOTP" : "EMAIL",
+        emailMasked: result.twoFactorEmailMasked ?? null,
+      },
+    };
+  }
+
+  return finishSignIn(result);
+}
+
+/**
+ * Second sign-in step. A wrong or expired code throws a GraphQLRequestError (extensions.code);
+ * a right one signs in exactly as a password-only sign-in does.
+ */
+export async function completeTwoFactorLogin(
+  twoFactorToken: string,
+  code: string,
+): Promise<LoginResult> {
+  const result = await completeAdminTwoFactorLoginMutation(twoFactorToken, code);
+  return finishSignIn(result);
+}
+
+export function resendTwoFactorLoginCode(twoFactorToken: string): Promise<AdminTwoFactorCodeSent> {
+  return resendAdminTwoFactorLoginCodeMutation(twoFactorToken);
+}
+
+/** Stores a token-bearing sign-in answer (shared by the password and two-factor steps). */
+async function finishSignIn(result: AdminLoginResponse): Promise<LoginResult> {
   const { setAuth, logout } = useAuthStore.getState();
 
   if (!result.success) {

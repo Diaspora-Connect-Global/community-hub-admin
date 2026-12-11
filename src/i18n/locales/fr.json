@@ -771,7 +771,7 @@
     "sendCode": "Envoyez-moi un code",
     "sending": "Envoi en cours…",
     "haveCode": "J'ai déjà un code",
-    "codeSent": "Si un compte existe pour cette adresse e-mail, un code a été envoyé.",
+    "codeSent": "Si un compte administrateur utilise cette adresse e-mail, nous avons envoyé un code.",
     "code": "Code à usage unique",
     "newPassword": "Nouveau mot de passe",
     "confirmPassword": "Confirmer le nouveau mot de passe",
@@ -797,7 +797,8 @@
     "errGeneric": "Impossible de définir votre mot de passe. Veuillez réessayer.",
     "errSend": "Impossible d'envoyer le code. Veuillez réessayer.",
     "successTitle": "Mot de passe défini",
-    "successBody": "Votre mot de passe a été défini. Connectez-vous avec votre nouveau mot de passe."
+    "successBody": "Votre mot de passe a été défini. Connectez-vous avec votre nouveau mot de passe.",
+    "errRateLimited": "Trop de tentatives. Veuillez patienter une minute et réessayer."
   },
   "rolePermissions": {
     "posts": {
@@ -1060,6 +1061,90 @@
       "MEMBER_ANNOUNCEMENT_NO_RECIPIENTS": "Il n'y a pas d'autres membres actifs à qui écrire.",
       "MEMBER_ANNOUNCEMENT_UNAVAILABLE": "L'envoi de messages est momentanément indisponible. Réessayez dans un instant.",
       "GENERIC": "Une erreur s'est produite. Veuillez réessayer."
+    }
+  },
+  "adminSecurity": {
+    "codeLabel": "Code à 6 chiffres",
+    "retry": "Réessayer",
+    "currentPassword": "Mot de passe actuel",
+    "login": {
+      "title": "Vérification en deux étapes",
+      "subtitle": "Encore une étape pour terminer la connexion.",
+      "emailPrompt": "Nous avons envoyé un code à {{email}}",
+      "totpPrompt": "Saisissez le code à 6 chiffres de votre application d'authentification",
+      "verify": "Vérifier et se connecter",
+      "verifying": "Vérification…",
+      "back": "Retour au mot de passe",
+      "resend": "Envoyer un nouveau code",
+      "resendIn": "Nouveau code dans {{seconds}} s",
+      "resent": "Un nouveau code est en route."
+    },
+    "errors": {
+      "generic": "Une erreur s'est produite. Veuillez réessayer.",
+      "codeFormat": "Saisissez le code à 6 chiffres.",
+      "passwordRequired": "Saisissez votre mot de passe actuel.",
+      "profileFailed": "Impossible d'enregistrer vos informations. Veuillez réessayer.",
+      "passwordFailed": "Impossible de changer votre mot de passe. Veuillez réessayer.",
+      "ADMIN_2FA_CODE_INVALID": "Ce code n'est pas correct. Vérifiez-le et réessayez.",
+      "ADMIN_2FA_CODE_EXPIRED": "Cette connexion a expiré. Saisissez à nouveau votre mot de passe.",
+      "ADMIN_2FA_TOO_MANY_ATTEMPTS": "Trop de codes erronés. Attendez quelques minutes, puis reconnectez-vous.",
+      "ADMIN_2FA_RESEND_COOLDOWN": "Veuillez patienter un instant avant de demander un autre code.",
+      "ADMIN_2FA_ALREADY_ENABLED": "La vérification en deux étapes est déjà active. Désactivez-la d'abord pour changer de méthode.",
+      "ADMIN_2FA_NOT_ENABLED": "La vérification en deux étapes n'est pas activée.",
+      "ADMIN_2FA_SETUP_NOT_STARTED": "La configuration n'a pas été démarrée ou a expiré. Recommencez.",
+      "ADMIN_2FA_UNAVAILABLE": "La vérification en deux étapes est indisponible pour le moment. Veuillez réessayer bientôt.",
+      "ADMIN_PASSWORD_INCORRECT": "Le mot de passe actuel n'est pas correct.",
+      "ADMIN_PASSWORD_WEAK": "Ce mot de passe est trop faible ou trop courant. Choisissez-en un autre.",
+      "ADMIN_PROFILE_INVALID": "Vérifiez votre nom et votre numéro de téléphone. Utilisez un numéro international comme +233201234567.",
+      "ADMIN_RESET_CODE_INVALID": "Ce code est invalide, expiré ou déjà utilisé. Envoyez un nouveau code et réessayez.",
+      "ADMIN_ACCOUNT_LOCKED": "Ce compte est temporairement verrouillé après trop de tentatives. Réessayez plus tard.",
+      "RATE_LIMITED": "Trop de tentatives. Veuillez patienter une minute et réessayer."
+    },
+    "password": {
+      "changedTitle": "Mot de passe modifié",
+      "changedBody": "Veuillez vous reconnecter avec votre nouveau mot de passe."
+    },
+    "profile": {
+      "nameTooLong": "Les noms peuvent comporter 60 caractères au maximum.",
+      "phoneFormat": "Saisissez le numéro de téléphone au format international, par exemple +233201234567.",
+      "savedNote": "Votre nom et votre téléphone sont enregistrés dans votre compte administrateur. Les autres informations de cette page restent uniquement dans ce navigateur."
+    },
+    "twoFactor": {
+      "title": "Authentification à deux facteurs",
+      "description": "Demande un second code à la connexion : un mot de passe volé ne suffit plus.",
+      "statusLabel": "Méthode actuelle",
+      "methodOff": "Désactivée",
+      "methodApp": "Application d'authentification",
+      "methodEmail": "Codes par e-mail",
+      "loading": "Vérification…",
+      "turnOff": "Désactiver",
+      "useApp": "Utiliser une application d'authentification",
+      "switchToApp": "Passer à une application d'authentification",
+      "appExplain": "Une application gratuite sur votre téléphone (Google Authenticator, Authy, Microsoft Authenticator) affiche un nouveau code toutes les 30 secondes. Fonctionne sans réseau.",
+      "useEmail": "Utiliser des codes par e-mail",
+      "emailExplain": "Nous envoyons un code à 6 chiffres à votre adresse administrateur à chaque connexion. Simple, mais il faut accéder à votre boîte mail.",
+      "appTitle": "Configurer une application d'authentification",
+      "appSteps": "Scannez le code QR avec votre application, puis saisissez le code à 6 chiffres affiché.",
+      "preparing": "Préparation de votre code…",
+      "qrAlt": "Code QR à scanner avec votre application d'authentification",
+      "secretHelp": "Impossible de scanner ? Saisissez plutôt cette clé dans votre application.",
+      "secretLabel": "Clé de configuration",
+      "copy": "Copier",
+      "copied": "Copié",
+      "copyFailed": "Copie impossible. Sélectionnez la clé et copiez-la manuellement.",
+      "confirmEnable": "Confirmer et activer",
+      "enabledTitle": "La connexion à deux facteurs est activée",
+      "enabledApp": "Désormais, un code de votre application d'authentification sera nécessaire pour vous connecter.",
+      "enabledEmail": "Désormais, nous vous enverrons un code par e-mail à chaque connexion.",
+      "disabledTitle": "La connexion à deux facteurs est désactivée",
+      "disabledBody": "Votre compte n'est plus protégé que par votre mot de passe.",
+      "emailTitle": "Activer les codes par e-mail",
+      "emailSent": "Nous avons envoyé un code à {{email}}. Saisissez-le ci-dessous.",
+      "emailSending": "Envoi d'un code à votre adresse e-mail…",
+      "disableTitle": "Désactiver la connexion à deux facteurs",
+      "disableAppHelp": "Saisissez votre mot de passe et le code actuel de votre application d'authentification.",
+      "disableEmailHelp": "Saisissez votre mot de passe, demandez un code par e-mail, puis saisissez-le.",
+      "sendCode": "Envoyer le code"
     }
   }
 }

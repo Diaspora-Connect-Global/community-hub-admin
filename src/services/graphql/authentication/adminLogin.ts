@@ -1,20 +1,29 @@
 import { graphqlRequest } from "@/services/graphql/client";
 import { ADMIN_ROLE_FRAGMENT, ADMIN_USER_FRAGMENT } from "./fragments";
 
+/** Selection set shared by adminLogin and completeAdminTwoFactorLogin (same response type). */
+export const ADMIN_LOGIN_FIELDS = `
+      success
+      message
+      error
+      accessToken
+      refreshToken
+      requiresTwoFactor
+      twoFactorMethod
+      twoFactorToken
+      twoFactorEmailMasked
+      admin {
+        ...AdminUserInfo
+      }
+`;
+
 /** AdminLogin mutation: fragments must be defined before the operation that uses them */
 const ADMIN_LOGIN_MUTATION = `
   ${ADMIN_ROLE_FRAGMENT}
   ${ADMIN_USER_FRAGMENT}
   mutation AdminLogin($input: AdminLoginInput!) {
     adminLogin(input: $input) {
-      success
-      message
-      error
-      accessToken
-      refreshToken
-      admin {
-        ...AdminUserInfo
-      }
+      ${ADMIN_LOGIN_FIELDS}
     }
   }
 `;
@@ -45,6 +54,14 @@ export interface AdminLoginResponse {
   accessToken?: string | null;
   refreshToken?: string | null;
   admin?: AdminUserInfo | null;
+  /** Password accepted, but a second step is needed: no tokens, no admin in this answer. */
+  requiresTwoFactor?: boolean | null;
+  /** "EMAIL" or "TOTP". */
+  twoFactorMethod?: string | null;
+  /** Opaque single-use challenge; only ever sent back to the two-factor mutations. */
+  twoFactorToken?: string | null;
+  /** Masked address the code was sent to (EMAIL only). */
+  twoFactorEmailMasked?: string | null;
 }
 
 export interface AdminLoginInput {
