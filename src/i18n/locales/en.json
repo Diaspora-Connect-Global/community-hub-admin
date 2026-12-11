@@ -1126,7 +1126,8 @@
         "admin": "Admin",
         "type": "Type",
         "roles": "Roles",
-        "status": "Status"
+        "status": "Status",
+        "twoStep": "Two-step"
       },
       "form": {
         "title": "Create Admin",
@@ -1148,7 +1149,10 @@
         "role": "Role",
         "submit": "Assign role"
       },
-      "readOnly": "Only the community admin can add admins or change their roles."
+      "readOnly": "Only the community admin can add admins or change their roles.",
+      "twoStepOn": "Two-step on",
+      "twoStepOff": "Two-step off",
+      "resetTwoStep": "Reset two-step verification"
     },
     "errors": {
       "loadRoles": "Failed to load roles.",
@@ -1599,10 +1603,13 @@
       "ADMIN_2FA_UNAVAILABLE": "Two-step verification is not available right now. Please try again shortly.",
       "ADMIN_PASSWORD_INCORRECT": "The current password is not correct.",
       "ADMIN_PASSWORD_WEAK": "That password is too weak or too common. Choose a different one.",
-      "ADMIN_PROFILE_INVALID": "Check your name and phone number. Use an international number like +233201234567.",
+      "ADMIN_PROFILE_INVALID": "We could not save these details. Check the name, phone number and links, then try again.",
       "ADMIN_RESET_CODE_INVALID": "This code is invalid, has expired or was already used. Send a new code and try again.",
       "ADMIN_ACCOUNT_LOCKED": "This account is temporarily locked after too many attempts. Try again later.",
-      "RATE_LIMITED": "Too many attempts. Please wait a minute and try again."
+      "RATE_LIMITED": "Too many attempts. Please wait a minute and try again.",
+      "ADMIN_NOT_FOUND": "We could not find that admin, or you are not allowed to change them.",
+      "ADMIN_NOT_ALLOWED": "You are not allowed to do this.",
+      "ADMIN_CANNOT_RESET_SELF": "You cannot reset your own two-step verification here. Use your profile instead."
     },
     "password": {
       "changedTitle": "Password changed",
@@ -1611,7 +1618,12 @@
     "profile": {
       "nameTooLong": "Names can be at most 60 characters.",
       "phoneFormat": "Enter the phone number in international format, for example +233201234567.",
-      "savedNote": "Your name and phone are saved to your admin account. The other details on this page stay in this browser only."
+      "bioTooLong": "Your bio can be at most 500 characters.",
+      "locationTooLong": "Your location can be at most 100 characters.",
+      "urlTooLong": "A link can be at most 255 characters.",
+      "urlHttps": "Enter a full link that starts with https://",
+      "linkedinHost": "Enter a LinkedIn link, for example https://www.linkedin.com/in/yourname",
+      "xHost": "Enter an X link, for example https://x.com/yourname"
     },
     "twoFactor": {
       "title": "Two-factor authentication",
@@ -1649,6 +1661,26 @@
       "disableAppHelp": "Enter your password and the current code from your authenticator app.",
       "disableEmailHelp": "Enter your password, ask for a code by email, then enter that code.",
       "sendCode": "Send code"
+    },
+    "photo": {
+      "hint": "JPG, PNG or WebP, up to 5 MB.",
+      "badType": "Choose a JPG, PNG or WebP picture.",
+      "tooBig": "That picture is larger than 5 MB. Choose a smaller one.",
+      "uploadFailed": "We could not upload your photo. Please try again.",
+      "failedTitle": "Photo not saved"
+    },
+    "recommend": {
+      "title": "Protect your admin account",
+      "body": "Admin accounts can reach member data, so a stolen password could do real harm. Two-step verification asks for a second code at sign-in and stops that.",
+      "later": "Remind me later",
+      "turnOn": "Turn on two-step verification"
+    },
+    "reset": {
+      "title": "Reset two-step verification",
+      "body": "This turns off two-step verification for {{email}}. They will have to set it up again, and will sign in with their password only until they do.",
+      "reasonLabel": "Reason (optional)",
+      "confirm": "Reset two-step verification",
+      "done": "Two-step verification was reset."
     }
   }
 }

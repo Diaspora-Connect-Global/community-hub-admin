@@ -523,7 +523,8 @@
         "admin": "Admin",
         "type": "Type",
         "roles": "Rollen",
-        "status": "Status"
+        "status": "Status",
+        "twoStep": "Twee stappen"
       },
       "form": {
         "title": "Admin aanmaken",
@@ -545,7 +546,10 @@
         "role": "Rol",
         "submit": "Rol toewijzen"
       },
-      "readOnly": "Alleen de communitybeheerder kan beheerders toevoegen of hun rollen wijzigen."
+      "readOnly": "Alleen de communitybeheerder kan beheerders toevoegen of hun rollen wijzigen.",
+      "twoStepOn": "Twee stappen aan",
+      "twoStepOff": "Twee stappen uit",
+      "resetTwoStep": "Verificatie in twee stappen resetten"
     },
     "errors": {
       "loadRoles": "Rollen laden mislukt.",
@@ -1095,10 +1099,13 @@
       "ADMIN_2FA_UNAVAILABLE": "Verificatie in twee stappen is nu niet beschikbaar. Probeer het straks opnieuw.",
       "ADMIN_PASSWORD_INCORRECT": "Het huidige wachtwoord klopt niet.",
       "ADMIN_PASSWORD_WEAK": "Dat wachtwoord is te zwak of te gewoon. Kies een ander wachtwoord.",
-      "ADMIN_PROFILE_INVALID": "Controleer je naam en telefoonnummer. Gebruik een internationaal nummer zoals +233201234567.",
+      "ADMIN_PROFILE_INVALID": "We konden deze gegevens niet opslaan. Controleer naam, telefoonnummer en links en probeer het opnieuw.",
       "ADMIN_RESET_CODE_INVALID": "Deze code is ongeldig, verlopen of al gebruikt. Stuur een nieuwe code en probeer het opnieuw.",
       "ADMIN_ACCOUNT_LOCKED": "Dit account is tijdelijk geblokkeerd na te veel pogingen. Probeer het later opnieuw.",
-      "RATE_LIMITED": "Te veel pogingen. Wacht een minuut en probeer het opnieuw."
+      "RATE_LIMITED": "Te veel pogingen. Wacht een minuut en probeer het opnieuw.",
+      "ADMIN_NOT_FOUND": "We vonden deze beheerder niet, of je mag hem niet wijzigen.",
+      "ADMIN_NOT_ALLOWED": "Je mag dit niet doen.",
+      "ADMIN_CANNOT_RESET_SELF": "Je kunt je eigen verificatie in twee stappen hier niet resetten. Gebruik je profiel."
     },
     "password": {
       "changedTitle": "Wachtwoord gewijzigd",
@@ -1107,7 +1114,12 @@
     "profile": {
       "nameTooLong": "Namen mogen maximaal 60 tekens lang zijn.",
       "phoneFormat": "Voer het telefoonnummer in internationaal formaat in, bijvoorbeeld +233201234567.",
-      "savedNote": "Je naam en telefoonnummer worden bewaard in je beheerdersaccount. De overige gegevens op deze pagina blijven alleen in deze browser."
+      "bioTooLong": "Je bio mag maximaal 500 tekens bevatten.",
+      "locationTooLong": "De locatie mag maximaal 100 tekens bevatten.",
+      "urlTooLong": "Een link mag maximaal 255 tekens bevatten.",
+      "urlHttps": "Voer een volledige link in die met https:// begint.",
+      "linkedinHost": "Voer een LinkedIn-link in, bijvoorbeeld https://www.linkedin.com/in/jounaam",
+      "xHost": "Voer een X-link in, bijvoorbeeld https://x.com/jounaam"
     },
     "twoFactor": {
       "title": "Tweestapsverificatie",
@@ -1145,6 +1157,26 @@
       "disableAppHelp": "Voer je wachtwoord en de huidige code uit je authenticator-app in.",
       "disableEmailHelp": "Voer je wachtwoord in, vraag een code per e-mail aan en voer die in.",
       "sendCode": "Code sturen"
+    },
+    "photo": {
+      "hint": "JPG, PNG of WebP, tot 5 MB.",
+      "badType": "Kies een JPG-, PNG- of WebP-afbeelding.",
+      "tooBig": "Die afbeelding is groter dan 5 MB. Kies een kleinere.",
+      "uploadFailed": "We konden je foto niet uploaden. Probeer het opnieuw.",
+      "failedTitle": "Foto niet opgeslagen"
+    },
+    "recommend": {
+      "title": "Beveilig je beheerdersaccount",
+      "body": "Beheerdersaccounts hebben toegang tot ledengegevens, dus een gestolen wachtwoord kan echte schade doen. Verificatie in twee stappen vraagt bij het inloggen om een tweede code en voorkomt dat.",
+      "later": "Herinner me later",
+      "turnOn": "Verificatie in twee stappen inschakelen"
+    },
+    "reset": {
+      "title": "Verificatie in twee stappen resetten",
+      "body": "Hiermee wordt de verificatie in twee stappen van {{email}} uitgezet. Die persoon moet haar opnieuw instellen en logt tot dan alleen met het wachtwoord in.",
+      "reasonLabel": "Reden (optioneel)",
+      "confirm": "Verificatie in twee stappen resetten",
+      "done": "De verificatie in twee stappen is gereset."
     }
   }
 }

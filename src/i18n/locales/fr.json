@@ -523,7 +523,8 @@
         "admin": "Admin",
         "type": "Type",
         "roles": "Rôles",
-        "status": "Statut"
+        "status": "Statut",
+        "twoStep": "Deux étapes"
       },
       "form": {
         "title": "Créer un admin",
@@ -545,7 +546,10 @@
         "role": "Rôle",
         "submit": "Attribuer le rôle"
       },
-      "readOnly": "Seul l’admin de la communauté peut ajouter des admins ou changer leurs rôles."
+      "readOnly": "Seul l’admin de la communauté peut ajouter des admins ou changer leurs rôles.",
+      "twoStepOn": "Deux étapes activée",
+      "twoStepOff": "Deux étapes désactivée",
+      "resetTwoStep": "Réinitialiser la vérification en deux étapes"
     },
     "errors": {
       "loadRoles": "Échec du chargement des rôles.",
@@ -1095,10 +1099,13 @@
       "ADMIN_2FA_UNAVAILABLE": "La vérification en deux étapes est indisponible pour le moment. Veuillez réessayer bientôt.",
       "ADMIN_PASSWORD_INCORRECT": "Le mot de passe actuel n'est pas correct.",
       "ADMIN_PASSWORD_WEAK": "Ce mot de passe est trop faible ou trop courant. Choisissez-en un autre.",
-      "ADMIN_PROFILE_INVALID": "Vérifiez votre nom et votre numéro de téléphone. Utilisez un numéro international comme +233201234567.",
+      "ADMIN_PROFILE_INVALID": "Nous n'avons pas pu enregistrer ces informations. Vérifiez le nom, le téléphone et les liens, puis réessayez.",
       "ADMIN_RESET_CODE_INVALID": "Ce code est invalide, expiré ou déjà utilisé. Envoyez un nouveau code et réessayez.",
       "ADMIN_ACCOUNT_LOCKED": "Ce compte est temporairement verrouillé après trop de tentatives. Réessayez plus tard.",
-      "RATE_LIMITED": "Trop de tentatives. Veuillez patienter une minute et réessayer."
+      "RATE_LIMITED": "Trop de tentatives. Veuillez patienter une minute et réessayer.",
+      "ADMIN_NOT_FOUND": "Nous n'avons pas trouvé cet administrateur, ou vous n'avez pas le droit de le modifier.",
+      "ADMIN_NOT_ALLOWED": "Vous n'avez pas le droit de faire cela.",
+      "ADMIN_CANNOT_RESET_SELF": "Vous ne pouvez pas réinitialiser ici votre propre vérification en deux étapes. Utilisez votre profil."
     },
     "password": {
       "changedTitle": "Mot de passe modifié",
@@ -1107,7 +1114,12 @@
     "profile": {
       "nameTooLong": "Les noms peuvent comporter 60 caractères au maximum.",
       "phoneFormat": "Saisissez le numéro de téléphone au format international, par exemple +233201234567.",
-      "savedNote": "Votre nom et votre téléphone sont enregistrés dans votre compte administrateur. Les autres informations de cette page restent uniquement dans ce navigateur."
+      "bioTooLong": "Votre présentation peut contenir 500 caractères au maximum.",
+      "locationTooLong": "Le lieu peut contenir 100 caractères au maximum.",
+      "urlTooLong": "Un lien peut contenir 255 caractères au maximum.",
+      "urlHttps": "Saisissez un lien complet commençant par https://",
+      "linkedinHost": "Saisissez un lien LinkedIn, par exemple https://www.linkedin.com/in/votrenom",
+      "xHost": "Saisissez un lien X, par exemple https://x.com/votrenom"
     },
     "twoFactor": {
       "title": "Authentification à deux facteurs",
@@ -1145,6 +1157,26 @@
       "disableAppHelp": "Saisissez votre mot de passe et le code actuel de votre application d'authentification.",
       "disableEmailHelp": "Saisissez votre mot de passe, demandez un code par e-mail, puis saisissez-le.",
       "sendCode": "Envoyer le code"
+    },
+    "photo": {
+      "hint": "JPG, PNG ou WebP, jusqu'à 5 Mo.",
+      "badType": "Choisissez une image JPG, PNG ou WebP.",
+      "tooBig": "Cette image dépasse 5 Mo. Choisissez-en une plus petite.",
+      "uploadFailed": "Nous n'avons pas pu téléverser votre photo. Veuillez réessayer.",
+      "failedTitle": "Photo non enregistrée"
+    },
+    "recommend": {
+      "title": "Protégez votre compte administrateur",
+      "body": "Les comptes administrateur donnent accès aux données des membres : un mot de passe volé pourrait causer de vrais dégâts. La vérification en deux étapes demande un second code à la connexion et l'empêche.",
+      "later": "Me le rappeler plus tard",
+      "turnOn": "Activer la vérification en deux étapes"
+    },
+    "reset": {
+      "title": "Réinitialiser la vérification en deux étapes",
+      "body": "Cela désactive la vérification en deux étapes de {{email}}. Cette personne devra la configurer à nouveau et se connectera avec son seul mot de passe d'ici là.",
+      "reasonLabel": "Motif (facultatif)",
+      "confirm": "Réinitialiser la vérification en deux étapes",
+      "done": "La vérification en deux étapes a été réinitialisée."
     }
   }
 }

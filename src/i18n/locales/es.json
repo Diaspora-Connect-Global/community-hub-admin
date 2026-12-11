@@ -523,7 +523,8 @@
         "admin": "Admin",
         "type": "Tipo",
         "roles": "Roles",
-        "status": "Estado"
+        "status": "Estado",
+        "twoStep": "Dos pasos"
       },
       "form": {
         "title": "Crear admin",
@@ -545,7 +546,10 @@
         "role": "Rol",
         "submit": "Asignar rol"
       },
-      "readOnly": "Solo el administrador de la comunidad puede añadir administradores o cambiar sus roles."
+      "readOnly": "Solo el administrador de la comunidad puede añadir administradores o cambiar sus roles.",
+      "twoStepOn": "Dos pasos activado",
+      "twoStepOff": "Dos pasos desactivado",
+      "resetTwoStep": "Restablecer la verificación en dos pasos"
     },
     "errors": {
       "loadRoles": "Error al cargar los roles.",
@@ -1095,10 +1099,13 @@
       "ADMIN_2FA_UNAVAILABLE": "La verificación en dos pasos no está disponible ahora. Inténtalo de nuevo en breve.",
       "ADMIN_PASSWORD_INCORRECT": "La contraseña actual no es correcta.",
       "ADMIN_PASSWORD_WEAK": "Esa contraseña es demasiado débil o común. Elige otra.",
-      "ADMIN_PROFILE_INVALID": "Revisa tu nombre y teléfono. Usa un número internacional como +233201234567.",
+      "ADMIN_PROFILE_INVALID": "No pudimos guardar estos datos. Revisa el nombre, el teléfono y los enlaces e inténtalo de nuevo.",
       "ADMIN_RESET_CODE_INVALID": "Este código no es válido, ha caducado o ya se usó. Envía un código nuevo e inténtalo de nuevo.",
       "ADMIN_ACCOUNT_LOCKED": "Esta cuenta está bloqueada temporalmente tras demasiados intentos. Inténtalo más tarde.",
-      "RATE_LIMITED": "Demasiados intentos. Espera un minuto e inténtalo de nuevo."
+      "RATE_LIMITED": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+      "ADMIN_NOT_FOUND": "No encontramos a ese administrador, o no tienes permiso para modificarlo.",
+      "ADMIN_NOT_ALLOWED": "No tienes permiso para hacer esto.",
+      "ADMIN_CANNOT_RESET_SELF": "No puedes restablecer aquí tu propia verificación en dos pasos. Usa tu perfil."
     },
     "password": {
       "changedTitle": "Contraseña cambiada",
@@ -1107,7 +1114,12 @@
     "profile": {
       "nameTooLong": "Los nombres pueden tener 60 caracteres como máximo.",
       "phoneFormat": "Introduce el teléfono en formato internacional, por ejemplo +233201234567.",
-      "savedNote": "Tu nombre y teléfono se guardan en tu cuenta de administrador. Los demás datos de esta página solo se quedan en este navegador."
+      "bioTooLong": "Tu biografía puede tener como máximo 500 caracteres.",
+      "locationTooLong": "La ubicación puede tener como máximo 100 caracteres.",
+      "urlTooLong": "Un enlace puede tener como máximo 255 caracteres.",
+      "urlHttps": "Introduce un enlace completo que empiece por https://",
+      "linkedinHost": "Introduce un enlace de LinkedIn, por ejemplo https://www.linkedin.com/in/tunombre",
+      "xHost": "Introduce un enlace de X, por ejemplo https://x.com/tunombre"
     },
     "twoFactor": {
       "title": "Autenticación de dos factores",
@@ -1145,6 +1157,26 @@
       "disableAppHelp": "Introduce tu contraseña y el código actual de tu aplicación de autenticación.",
       "disableEmailHelp": "Introduce tu contraseña, pide un código por correo y luego introdúcelo.",
       "sendCode": "Enviar código"
+    },
+    "photo": {
+      "hint": "JPG, PNG o WebP, hasta 5 MB.",
+      "badType": "Elige una imagen JPG, PNG o WebP.",
+      "tooBig": "Esa imagen pesa más de 5 MB. Elige una más pequeña.",
+      "uploadFailed": "No pudimos subir tu foto. Inténtalo de nuevo.",
+      "failedTitle": "Foto no guardada"
+    },
+    "recommend": {
+      "title": "Protege tu cuenta de administrador",
+      "body": "Las cuentas de administrador acceden a datos de miembros, así que una contraseña robada podría causar un daño real. La verificación en dos pasos pide un segundo código al iniciar sesión y lo evita.",
+      "later": "Recordármelo más tarde",
+      "turnOn": "Activar la verificación en dos pasos"
+    },
+    "reset": {
+      "title": "Restablecer la verificación en dos pasos",
+      "body": "Esto desactiva la verificación en dos pasos de {{email}}. Tendrá que configurarla de nuevo y, mientras tanto, entrará solo con su contraseña.",
+      "reasonLabel": "Motivo (opcional)",
+      "confirm": "Restablecer la verificación en dos pasos",
+      "done": "Se restableció la verificación en dos pasos."
     }
   }
 }

@@ -523,7 +523,8 @@
         "admin": "Admin",
         "type": "Typ",
         "roles": "Rollen",
-        "status": "Status"
+        "status": "Status",
+        "twoStep": "Zwei-Schritt"
       },
       "form": {
         "title": "Admin erstellen",
@@ -545,7 +546,10 @@
         "role": "Rolle",
         "submit": "Rolle zuweisen"
       },
-      "readOnly": "Nur der Community-Admin kann Admins hinzufügen oder ihre Rollen ändern."
+      "readOnly": "Nur der Community-Admin kann Admins hinzufügen oder ihre Rollen ändern.",
+      "twoStepOn": "Zwei-Schritt an",
+      "twoStepOff": "Zwei-Schritt aus",
+      "resetTwoStep": "Zwei-Schritt-Bestätigung zurücksetzen"
     },
     "errors": {
       "loadRoles": "Rollen konnten nicht geladen werden.",
@@ -1095,10 +1099,13 @@
       "ADMIN_2FA_UNAVAILABLE": "Die Bestätigung in zwei Schritten ist derzeit nicht verfügbar. Bitte versuchen Sie es in Kürze erneut.",
       "ADMIN_PASSWORD_INCORRECT": "Das aktuelle Passwort ist nicht korrekt.",
       "ADMIN_PASSWORD_WEAK": "Dieses Passwort ist zu schwach oder zu verbreitet. Wählen Sie ein anderes.",
-      "ADMIN_PROFILE_INVALID": "Prüfen Sie Namen und Telefonnummer. Verwenden Sie eine internationale Nummer wie +233201234567.",
+      "ADMIN_PROFILE_INVALID": "Wir konnten diese Angaben nicht speichern. Prüfe Name, Telefonnummer und Links und versuche es erneut.",
       "ADMIN_RESET_CODE_INVALID": "Dieser Code ist ungültig, abgelaufen oder wurde bereits verwendet. Senden Sie einen neuen Code und versuchen Sie es erneut.",
       "ADMIN_ACCOUNT_LOCKED": "Dieses Konto ist nach zu vielen Versuchen vorübergehend gesperrt. Versuchen Sie es später erneut.",
-      "RATE_LIMITED": "Zu viele Versuche. Bitte warten Sie eine Minute und versuchen Sie es erneut."
+      "RATE_LIMITED": "Zu viele Versuche. Bitte warten Sie eine Minute und versuchen Sie es erneut.",
+      "ADMIN_NOT_FOUND": "Wir haben diesen Admin nicht gefunden, oder du darfst ihn nicht ändern.",
+      "ADMIN_NOT_ALLOWED": "Dazu hast du keine Berechtigung.",
+      "ADMIN_CANNOT_RESET_SELF": "Du kannst deine eigene Zwei-Schritt-Bestätigung hier nicht zurücksetzen. Nutze dein Profil."
     },
     "password": {
       "changedTitle": "Passwort geändert",
@@ -1107,7 +1114,12 @@
     "profile": {
       "nameTooLong": "Namen dürfen höchstens 60 Zeichen lang sein.",
       "phoneFormat": "Geben Sie die Telefonnummer im internationalen Format ein, zum Beispiel +233201234567.",
-      "savedNote": "Name und Telefonnummer werden in Ihrem Admin-Konto gespeichert. Die übrigen Angaben auf dieser Seite bleiben nur in diesem Browser."
+      "bioTooLong": "Die Kurzbeschreibung darf höchstens 500 Zeichen lang sein.",
+      "locationTooLong": "Der Ort darf höchstens 100 Zeichen lang sein.",
+      "urlTooLong": "Ein Link darf höchstens 255 Zeichen lang sein.",
+      "urlHttps": "Gib einen vollständigen Link ein, der mit https:// beginnt.",
+      "linkedinHost": "Gib einen LinkedIn-Link ein, zum Beispiel https://www.linkedin.com/in/deinname",
+      "xHost": "Gib einen X-Link ein, zum Beispiel https://x.com/deinname"
     },
     "twoFactor": {
       "title": "Zwei-Faktor-Authentifizierung",
@@ -1145,6 +1157,26 @@
       "disableAppHelp": "Geben Sie Ihr Passwort und den aktuellen Code aus Ihrer Authenticator-App ein.",
       "disableEmailHelp": "Geben Sie Ihr Passwort ein, fordern Sie einen Code per E-Mail an und geben Sie diesen ein.",
       "sendCode": "Code senden"
+    },
+    "photo": {
+      "hint": "JPG, PNG oder WebP, bis 5 MB.",
+      "badType": "Wähle ein Bild als JPG, PNG oder WebP.",
+      "tooBig": "Das Bild ist größer als 5 MB. Wähle ein kleineres.",
+      "uploadFailed": "Wir konnten dein Foto nicht hochladen. Bitte versuche es erneut.",
+      "failedTitle": "Foto nicht gespeichert"
+    },
+    "recommend": {
+      "title": "Schütze dein Admin-Konto",
+      "body": "Admin-Konten haben Zugriff auf Mitgliedsdaten, ein gestohlenes Passwort könnte also echten Schaden anrichten. Die Zwei-Schritt-Bestätigung fragt beim Anmelden nach einem zweiten Code und verhindert das.",
+      "later": "Später erinnern",
+      "turnOn": "Zwei-Schritt-Bestätigung aktivieren"
+    },
+    "reset": {
+      "title": "Zwei-Schritt-Bestätigung zurücksetzen",
+      "body": "Damit wird die Zwei-Schritt-Bestätigung für {{email}} ausgeschaltet. Die Person muss sie neu einrichten und meldet sich bis dahin nur mit dem Passwort an.",
+      "reasonLabel": "Grund (optional)",
+      "confirm": "Zwei-Schritt-Bestätigung zurücksetzen",
+      "done": "Die Zwei-Schritt-Bestätigung wurde zurückgesetzt."
     }
   }
 }
