@@ -8,7 +8,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
-import { adminLogin } from "@/services/authentication/adminAuthService";
+import { adminLogin, type TwoFactorChallenge } from "@/services/authentication/adminAuthService";
+import { TwoFactorLoginStep } from "@/components/TwoFactorLoginStep";
 import { ResetPasswordDialog } from "@/components/ResetPasswordDialog";
 import { REMEMBER_ME_KEY } from "@/stores/authStore";
 import { graphqlErrorMessage } from "@/lib/graphqlErrors";
@@ -35,6 +36,8 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
+  const [challenge, setChallenge] = useState<TwoFactorChallenge | null>(null);
+  const [stepNotice, setStepNotice] = useState<string | null>(null);
 
   // After the set-password page: confirm once, then drop the flag from the address.
   useEffect(() => {
@@ -99,6 +102,12 @@ export default function Login() {
 
       const result = await adminLogin({ email, password });
 
+      if (result.twoFactor) {
+        setStepNotice(null);
+        setChallenge(result.twoFactor);
+        return;
+      }
+
       if (!result.success) {
         toast({
           title: "Login failed",
@@ -126,6 +135,20 @@ export default function Login() {
     }
   };
 
+  const handleSignedIn = () => {
+    toast({
+      title: "Login Successful",
+      description: "Welcome back! Redirecting to dashboard...",
+    });
+    navigate(redirectTo === "/login" ? "/" : redirectTo);
+  };
+
+  const handleBackToPassword = (message?: string) => {
+    setChallenge(null);
+    setPassword("");
+    setStepNotice(message ?? null);
+  };
+
   return (
     <div className="min-h-screen flex">
       {/* Left Side - Login Form */}
@@ -142,13 +165,29 @@ export default function Login() {
           {/* Login Card */}
           <Card className="border-border">
             <CardHeader className="space-y-1">
-              <CardTitle className="text-xl">Welcome back</CardTitle>
+              <CardTitle className="text-xl">
+                {challenge ? i18n.t("adminSecurity.login.title") : "Welcome back"}
+              </CardTitle>
               <CardDescription>
-                Sign in to your admin account to continue
+                {challenge
+                  ? i18n.t("adminSecurity.login.subtitle")
+                  : "Sign in to your admin account to continue"}
               </CardDescription>
             </CardHeader>
             <CardContent>
+              {challenge ? (
+                <TwoFactorLoginStep
+                  challenge={challenge}
+                  onSignedIn={handleSignedIn}
+                  onBack={handleBackToPassword}
+                />
+              ) : (
               <form onSubmit={handleLogin} className="space-y-4">
+                {stepNotice && (
+                  <p role="alert" className="text-sm text-destructive">
+                    {stepNotice}
+                  </p>
+                )}
                 {/* Email Field */}
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
@@ -244,6 +283,7 @@ export default function Login() {
                   )}
                 </Button>
               </form>
+              )}
 
               {/* Security Note */}
               <p className="mt-4 text-xs text-center text-muted-foreground">

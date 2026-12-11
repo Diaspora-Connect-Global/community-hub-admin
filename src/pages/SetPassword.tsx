@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTranslation } from "react-i18next";
-import { forgotPasswordMutation, resetPasswordMutation } from "@/services/graphql/authentication/passwordMutations";
+import { requestAdminPasswordResetMutation, resetAdminPasswordMutation } from "@/services/graphql/authentication/passwordMutations";
 import {
   PASSWORD_MAX_LENGTH,
   readSetPasswordParams,
@@ -18,8 +18,8 @@ import {
 import diaspoplugLogo from "@/assets/diaspoplug-logo.svg";
 
 const api: SetPasswordApi = {
-  forgotPassword: forgotPasswordMutation,
-  resetPassword: resetPasswordMutation,
+  requestReset: requestAdminPasswordResetMutation,
+  resetPassword: resetAdminPasswordMutation,
 };
 
 type Step = "request" | "reset";

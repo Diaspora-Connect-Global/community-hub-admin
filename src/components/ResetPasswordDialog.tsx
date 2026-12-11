@@ -14,8 +14,8 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import {
-  forgotPasswordMutation,
-  resetPasswordMutation,
+  requestAdminPasswordResetMutation,
+  resetAdminPasswordMutation,
 } from "@/services/graphql/authentication/passwordMutations";
 import {
   PASSWORD_MAX_LENGTH,
@@ -26,8 +26,8 @@ import {
 } from "@/lib/setPassword";
 
 const api: SetPasswordApi = {
-  forgotPassword: forgotPasswordMutation,
-  resetPassword: resetPasswordMutation,
+  requestReset: requestAdminPasswordResetMutation,
+  resetPassword: resetAdminPasswordMutation,
 };
 
 interface ResetPasswordDialogProps {
@@ -45,7 +45,7 @@ type Step = "request" | "reset";
 
 /**
  * Self-service password reset by email — a two-step flow over the gateway's
- * forgotPassword + resetPassword mutations:
+ * requestAdminPasswordReset + resetAdminPassword mutations (admin accounts only):
  *   1. "request": send a reset code to the email.
  *   2. "reset":   enter the emailed code + a new password to complete the reset.
  *

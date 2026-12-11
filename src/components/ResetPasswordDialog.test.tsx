@@ -2,21 +2,21 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 vi.mock("@/services/graphql/authentication/passwordMutations", () => ({
-  forgotPasswordMutation: vi.fn(),
-  resetPasswordMutation: vi.fn(),
+  requestAdminPasswordResetMutation: vi.fn(),
+  resetAdminPasswordMutation: vi.fn(),
 }));
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }), toast: vi.fn() }));
 
 import "@/i18n";
 import i18n from "@/i18n";
 import {
-  forgotPasswordMutation,
-  resetPasswordMutation,
+  requestAdminPasswordResetMutation,
+  resetAdminPasswordMutation,
 } from "@/services/graphql/authentication/passwordMutations";
 import { ResetPasswordDialog } from "./ResetPasswordDialog";
 
-const forgot = vi.mocked(forgotPasswordMutation);
-const reset = vi.mocked(resetPasswordMutation);
+const forgot = vi.mocked(requestAdminPasswordResetMutation);
+const reset = vi.mocked(resetAdminPasswordMutation);
 
 beforeAll(() => {
   class RO { observe() {} unobserve() {} disconnect() {} }
@@ -32,17 +32,17 @@ const type = (label: RegExp | string, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 
 async function toResetStep() {
-  forgot.mockResolvedValue("Password reset instructions sent to a@b.co");
+  forgot.mockResolvedValue(true);
   render(<ResetPasswordDialog open onOpenChange={() => {}} initialEmail="admin@example.org" />);
   fireEvent.click(screen.getByRole("button", { name: /send me a code/i }));
   await screen.findByLabelText(/one-time code/i);
 }
 
 describe("community ResetPasswordDialog", () => {
-  it("requests the code from the real backend and answers generically", async () => {
+  it("requests the code through the admin-only reset and answers with the neutral message", async () => {
     await toResetStep();
     expect(forgot).toHaveBeenCalledWith("admin@example.org");
-    expect(screen.getByRole("status").textContent).toMatch(/if an account exists/i);
+    expect(screen.getByRole("status").textContent).toMatch(/if an admin account uses this email, we've sent a code/i);
   });
 
   it("describes the real 12-character rule", async () => {
@@ -63,7 +63,7 @@ describe("community ResetPasswordDialog", () => {
 
   it("submits a policy-conforming password to resetPassword", async () => {
     await toResetStep();
-    reset.mockResolvedValue("Password reset successfully!");
+    reset.mockResolvedValue(true);
     type(/one-time code/i, "123456");
     type(/^new password/i, "Correct-Horse-9-Battery");
     type(/confirm new password/i, "Correct-Horse-9-Battery");
@@ -71,14 +71,14 @@ describe("community ResetPasswordDialog", () => {
     await waitFor(() =>
       expect(reset).toHaveBeenCalledWith({
         email: "admin@example.org",
-        resetCode: "123456",
+        code: "123456",
         newPassword: "Correct-Horse-9-Battery",
       }),
     );
   });
 
   it("shows no success when the server refuses the request", async () => {
-    forgot.mockResolvedValue("Password reset failed: boom");
+    forgot.mockRejectedValue(new Error("boom"));
     render(<ResetPasswordDialog open onOpenChange={() => {}} initialEmail="admin@example.org" />);
     fireEvent.click(screen.getByRole("button", { name: /send me a code/i }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/could not send/i);
