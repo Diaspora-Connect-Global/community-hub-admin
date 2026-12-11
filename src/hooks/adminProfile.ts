@@ -20,6 +20,8 @@ import type {
 import type { AdminCommonResponse } from "@/services/graphql/admin-management/types";
 import { graphqlErrorMessage, graphqlErrorText, safeServerMessage } from "@/lib/graphqlErrors";
 import { adminSecurityMessage } from "@/lib/adminSecurityErrors";
+import { avatarFileProblem } from "@/lib/adminAvatar";
+import i18n from "@/i18n";
 
 // ── Read hooks ────────────────────────────────────────────────────────────────
 
@@ -201,10 +203,17 @@ export const useUpdateAdminPassword = (): UseUpdateAdminPasswordResult => {
 
 // ── Avatar upload ─────────────────────────────────────────────────────────────
 
+export interface UploadedAvatar {
+  avatarKey: string;
+  /** Short-lived signed link, for the preview only. */
+  readUrl: string;
+}
+
 export interface UseAdminAvatarUploadResult {
   uploading: boolean;
   error: string | null;
-  uploadAvatar: (file: File) => Promise<string | null>;
+  /** Checks the file, requests the link and PUTs the file; null (with a message shown) on any failure. */
+  uploadAvatar: (file: File) => Promise<UploadedAvatar | null>;
 }
 
 export const useAdminAvatarUpload = (): UseAdminAvatarUploadResult => {
@@ -212,34 +221,45 @@ export const useAdminAvatarUpload = (): UseAdminAvatarUploadResult => {
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
 
+  const fail = useCallback(
+    (message: string) => {
+      setError(message);
+      toast({ title: i18n.t("adminSecurity.photo.failedTitle"), description: message, variant: "destructive" });
+    },
+    [toast],
+  );
+
   const uploadAvatar = useCallback(
-    async (file: File): Promise<string | null> => {
-      setUploading(true);
+    async (file: File): Promise<UploadedAvatar | null> => {
       setError(null);
+      const problem = avatarFileProblem(file);
+      if (problem) {
+        fail(i18n.t(`adminSecurity.photo.${problem}`));
+        return null;
+      }
+      setUploading(true);
       try {
-        const { uploadUrl, readUrl }: AdminAvatarUploadUrlResponse =
+        const { uploadUrl, readUrl, avatarKey }: AdminAvatarUploadUrlResponse =
           await requestAdminAvatarUploadUrl(file.name, file.type);
-        // The gateway signs this URL over content-type + cache-control; send
-        // exactly the headers it lists or storage answers 400.
+        // The URL is signed over the content type (and cache-control when listed): send what it lists.
         const uploadRes = await fetch(uploadUrl, {
           method: "PUT",
           body: file,
           headers: signedUploadHeaders(uploadUrl, file.type),
         });
         if (!uploadRes.ok) {
-          throw new Error(`Upload failed: ${uploadRes.statusText}`);
+          fail(i18n.t("adminSecurity.photo.uploadFailed"));
+          return null;
         }
-        return readUrl;
+        return { avatarKey, readUrl };
       } catch (err) {
-        const message = graphqlErrorMessage(err, "Failed to upload photo");
-        setError(message);
-        toast({ title: "Upload failed", description: message, variant: "destructive" });
+        fail(adminSecurityMessage(err, "adminSecurity.photo.uploadFailed"));
         return null;
       } finally {
         setUploading(false);
       }
     },
-    [toast],
+    [fail],
   );
 
   return { uploading, error, uploadAvatar };

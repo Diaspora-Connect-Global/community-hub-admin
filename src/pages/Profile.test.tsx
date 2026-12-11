@@ -19,7 +19,7 @@ const stable = vi.hoisted(() => {
     },
     sessions: { sessions: [] as unknown[], loading: false, error: null, fetchSessions: noop },
     prefs: { loading: false, error: null, savePreferences: noop },
-    avatar: { uploading: false, error: null, uploadAvatar: noop },
+    avatar: { uploading: false, error: null, uploadAvatar: (...a: unknown[]) => (globalThis as { __up?: (...a: unknown[]) => unknown }).__up?.(...a) },
   };
 });
 vi.mock("@/hooks/adminProfile", () => ({
@@ -46,21 +46,23 @@ import { useAuthStore } from "@/stores/authStore";
 import Profile from "./Profile";
 
 const logout = vi.fn();
+const uploadAvatar = vi.fn();
 beforeAll(() => {
   class RO { observe() {} unobserve() {} disconnect() {} }
   (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = RO;
   void i18n.changeLanguage("en");
 });
 beforeEach(() => {
-  [saveProfile, changePassword, logout, toast].forEach((m) => m.mockReset());
+  [saveProfile, changePassword, logout, toast, uploadAvatar].forEach((m) => m.mockReset());
+  (globalThis as { __up?: unknown }).__up = uploadAvatar;
   saveProfile.mockResolvedValue({ success: true });
   useAuthStore.setState({ logout, claims: { email: "ada@example.org" } as never });
 });
 afterEach(cleanup);
 
-const renderPage = () =>
+const renderPage = (url = "/profile") =>
   render(
-    <MemoryRouter initialEntries={["/profile"]}>
+    <MemoryRouter initialEntries={[url]}>
       <Routes>
         <Route path="/profile" element={<Profile />} />
         <Route path="/login" element={<div>login page</div>} />
@@ -71,16 +73,100 @@ const type = (label: RegExp | string, v: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value: v } });
 
 describe("admin Profile (community)", () => {
-  it("saves first name, last name and phone through the profile hook", async () => {
+  it("saves name, phone and the work details (and nothing about birth date, gender or origin)", async () => {
     renderPage();
     type(/^first name/i, " Ada ");
     type(/^last name/i, "Mensah");
     type(/^phone/i, "+233 20 123 4567");
+    type(/^bio/i, "  Community lead  ");
+    type(/^location/i, "Accra");
+    type(/^website/i, "https://example.org");
+    type(/^linkedin/i, "https://www.linkedin.com/in/ada");
+    type(/^x$/i, "https://x.com/ada");
     fireEvent.click(screen.getByRole("button", { name: /save changes/i }));
     await waitFor(() => expect(saveProfile).toHaveBeenCalled());
     expect(saveProfile).toHaveBeenCalledWith({
-      firstName: "Ada", lastName: "Mensah", phone: "+233201234567", avatarUrl: undefined,
+      firstName: "Ada", lastName: "Mensah", phone: "+233201234567",
+      bio: "Community lead", location: "Accra", websiteUrl: "https://example.org",
+      linkedinUrl: "https://www.linkedin.com/in/ada", xUrl: "https://x.com/ada",
     });
+    const sent = saveProfile.mock.calls[0][0] as Record<string, unknown>;
+    for (const k of ["dateOfBirth", "gender", "countryOfOrigin", "avatarUrl", "avatarKey"]) expect(k in sent).toBe(false);
+  });
+
+  it("has no date of birth, gender or country of origin fields and no 'not stored' note", () => {
+    renderPage();
+    expect(screen.queryByLabelText(/date of birth/i)).toBeNull();
+    expect(screen.queryByLabelText(/gender/i)).toBeNull();
+    expect(screen.queryByLabelText(/country of origin/i)).toBeNull();
+    expect(screen.queryByText(/stay in this browser only/i)).toBeNull();
+  });
+
+  it("clears a work field by sending an empty string", async () => {
+    renderPage();
+    type(/^bio/i, "");
+    fireEvent.click(screen.getByRole("button", { name: /save changes/i }));
+    await waitFor(() => expect(saveProfile).toHaveBeenCalled());
+    expect(saveProfile.mock.calls[0][0]).toMatchObject({ bio: "", websiteUrl: "" });
+  });
+
+  it("refuses a non-https or wrong-host link before calling the server", async () => {
+    renderPage();
+    type(/^website/i, "http://example.org");
+    fireEvent.click(screen.getByRole("button", { name: /save changes/i }));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ variant: "destructive" })));
+    expect(saveProfile).not.toHaveBeenCalled();
+    toast.mockReset();
+    type(/^website/i, "");
+    type(/^linkedin/i, "https://example.org/in/ada");
+    fireEvent.click(screen.getByRole("button", { name: /save changes/i }));
+    await waitFor(() => expect(toast).toHaveBeenCalled());
+    expect(saveProfile).not.toHaveBeenCalled();
+  });
+
+  describe("profile photo", () => {
+    const pick = (f: File) => {
+      const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+      fireEvent.change(input, { target: { files: [f] } });
+    };
+    const png = () => new File(["x"], "me.png", { type: "image/png" });
+
+    it("saves the avatar key after the upload and never sends a URL", async () => {
+      uploadAvatar.mockResolvedValue({ avatarKey: "admins/a/avatar/k.png", readUrl: "https://s/r" });
+      renderPage();
+      pick(png());
+      await waitFor(() => expect(saveProfile).toHaveBeenCalledWith({ avatarKey: "admins/a/avatar/k.png" }));
+    });
+
+    it("does not save when the upload failed", async () => {
+      uploadAvatar.mockResolvedValue(null);
+      renderPage();
+      pick(png());
+      await waitFor(() => expect(uploadAvatar).toHaveBeenCalled());
+      expect(saveProfile).not.toHaveBeenCalled();
+    });
+
+    it("does not show the new preview when the server refused to save it", async () => {
+      uploadAvatar.mockResolvedValue({ avatarKey: "k", readUrl: "https://s/preview" });
+      saveProfile.mockResolvedValue({ success: false, message: "no" });
+      renderPage();
+      pick(png());
+      await waitFor(() => expect(saveProfile).toHaveBeenCalled());
+      expect(document.querySelector('img[src="https://s/preview"]')).toBeNull();
+    });
+
+    it("removes the photo with an empty avatar key", async () => {
+      stable.current.profile = { ...stable.current.profile, avatarUrl: "https://s/current" } as never;
+      renderPage();
+      fireEvent.click(await screen.findByRole("button", { name: /^remove$/i }));
+      await waitFor(() => expect(saveProfile).toHaveBeenCalledWith({ avatarKey: "" }));
+      stable.current.profile = { ...stable.current.profile, avatarUrl: undefined } as never;
+    });
+  });
+
+  it("opens on the Security tab with the two-factor card when asked to", () => {
+    renderPage("/profile?tab=security&section=two-factor");
+    expect(screen.getByTestId("two-factor-card")).toBeTruthy();
   });
 
   it("refuses a phone that is not international before calling the server", async () => {
@@ -89,11 +175,6 @@ describe("admin Profile (community)", () => {
     fireEvent.click(screen.getByRole("button", { name: /save changes/i }));
     await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ variant: "destructive" })));
     expect(saveProfile).not.toHaveBeenCalled();
-  });
-
-  it("says plainly which details are stored", () => {
-    renderPage();
-    expect(screen.getByText(/name and phone are saved to your admin account/i)).toBeTruthy();
   });
 
   it("hands the two-factor section to the admin card with the profile's method", () => {

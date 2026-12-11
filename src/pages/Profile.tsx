@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Save, Camera, Mail, Phone, MapPin, Globe, Linkedin, Twitter,
   Shield, Bell, Eye, EyeOff, Key, Monitor, LogOut, Loader2,
@@ -37,6 +37,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ResetPasswordDialog } from "@/components/ResetPasswordDialog";
 import { AdminTwoFactorCard } from "@/components/AdminTwoFactorCard";
 import { passwordIssue } from "@/lib/setPassword";
+import { PROFILE_LIMITS, validateWorkDetails } from "@/lib/adminProfileValidation";
 import i18n from "@/i18n";
 
 // ---------------------------------------------------------------------------
@@ -77,6 +78,20 @@ function loadPrivacy(): PrivacySettings {
 export default function Profile() {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [tab, setTab] = useState(() => searchParams.get("tab") || "personal");
+  const twoFactorRef = useRef<HTMLDivElement>(null);
+  const wantsTwoFactor = tab === "security" && searchParams.get("section") === "two-factor";
+
+  // "Turn on two-step verification" lands here: bring that card into view.
+  useEffect(() => {
+    if (wantsTwoFactor) twoFactorRef.current?.scrollIntoView?.({ block: "start" });
+  }, [wantsTwoFactor]);
+
+  const handleTabChange = (next: string) => {
+    setTab(next);
+    if (searchParams.get("tab") || searchParams.get("section")) setSearchParams({}, { replace: true });
+  };
 
   // ── UI toggle state ────────────────────────────────────────────────────────
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
@@ -103,16 +118,13 @@ export default function Profile() {
     firstName: "",
     lastName: "",
     phone: "",
+    /** Short-lived signed link, preview only. */
     avatarUrl: "",
-    // Fields below are local-only until UpdateAdminProfileInput is extended by backend
     bio: "",
-    dateOfBirth: "",
-    gender: "",
     location: "",
-    countryOfOrigin: "",
-    website: "",
-    linkedin: "",
-    twitter: "",
+    websiteUrl: "",
+    linkedinUrl: "",
+    xUrl: "",
   });
 
   // ── Notification preferences ───────────────────────────────────────────────
@@ -166,6 +178,11 @@ export default function Profile() {
       lastName: profile.lastName ?? "",
       phone: profile.phone ?? "",
       avatarUrl: profile.avatarUrl ?? "",
+      bio: profile.bio ?? "",
+      location: profile.location ?? "",
+      websiteUrl: profile.websiteUrl ?? "",
+      linkedinUrl: profile.linkedinUrl ?? "",
+      xUrl: profile.xUrl ?? "",
     }));
     setNotifPrefs((prev) => ({
       ...prev,
@@ -192,13 +209,24 @@ export default function Profile() {
       toast({ title: "Error", description: i18n.t("adminSecurity.profile.phoneFormat"), variant: "destructive" });
       return;
     }
+    const work = {
+      bio: formData.bio.trim(),
+      location: formData.location.trim(),
+      websiteUrl: formData.websiteUrl.trim(),
+      linkedinUrl: formData.linkedinUrl.trim(),
+      xUrl: formData.xUrl.trim(),
+    };
+    const problem = validateWorkDetails(work);
+    if (problem) {
+      toast({ title: "Error", description: i18n.t(`adminSecurity.profile.${problem.error}`), variant: "destructive" });
+      return;
+    }
+    // "" clears a work field; the photo is saved on its own (upload / remove), never here.
     const result = await saveProfile({
       firstName: firstName || undefined,
       lastName: lastName || undefined,
       phone: phone || undefined,
-      avatarUrl: formData.avatarUrl || undefined,
-      // bio, dateOfBirth, gender, location, countryOfOrigin, website, linkedin and twitter are not
-      // stored by the admin account (see the note under the form); they stay local to this page.
+      ...work,
     }).catch(() => null);
     if (result?.success) fetchProfile();
   };
@@ -209,18 +237,20 @@ export default function Profile() {
       if (!file) return;
       // Reset so the same file can be re-selected after removal
       e.target.value = "";
-      const readUrl = await uploadAvatar(file);
-      if (readUrl) {
-        setFormData((prev) => ({ ...prev, avatarUrl: readUrl }));
-        await saveProfile({ avatarUrl: readUrl });
+      const uploaded = await uploadAvatar(file);
+      if (!uploaded) return;
+      // The photo only counts as saved when the server says so; the preview follows it.
+      const result = await saveProfile({ avatarKey: uploaded.avatarKey }).catch(() => null);
+      if (result?.success) {
+        setFormData((prev) => ({ ...prev, avatarUrl: uploaded.readUrl }));
       }
     },
     [uploadAvatar, saveProfile],
   );
 
   const handleRemovePhoto = async () => {
-    setFormData((prev) => ({ ...prev, avatarUrl: "" }));
-    await saveProfile({ avatarUrl: "" });
+    const result = await saveProfile({ avatarKey: "" }).catch(() => null);
+    if (result?.success) setFormData((prev) => ({ ...prev, avatarUrl: "" }));
   };
 
   const handlePasswordUpdate = async () => {
@@ -279,14 +309,10 @@ export default function Profile() {
         email: displayEmail,
         phone: formData.phone,
         bio: formData.bio,
-        dateOfBirth: formData.dateOfBirth,
-        gender: formData.gender,
         location: formData.location,
-        countryOfOrigin: formData.countryOfOrigin,
-        website: formData.website,
-        linkedin: formData.linkedin,
-        twitter: formData.twitter,
-        avatarUrl: formData.avatarUrl,
+        websiteUrl: formData.websiteUrl,
+        linkedinUrl: formData.linkedinUrl,
+        xUrl: formData.xUrl,
       },
       notificationPreferences: {
         emailEnabled: notifPrefs.emailEnabled,
@@ -330,7 +356,7 @@ export default function Profile() {
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         className="hidden"
         onChange={handleFileSelected}
         aria-hidden="true"
@@ -348,7 +374,7 @@ export default function Profile() {
         </Button>
       </div>
 
-      <Tabs defaultValue="personal" className="space-y-6">
+      <Tabs value={tab} onValueChange={handleTabChange} className="space-y-6">
         <TabsList className="surface-subtle h-auto flex-wrap lg:flex-nowrap justify-start">
           <TabsTrigger value="personal">Personal Info</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
@@ -407,7 +433,7 @@ export default function Profile() {
                     Remove
                   </Button>
                 </div>
-                <p className="text-xs text-muted-foreground">JPG, PNG or GIF. Max size 2MB.</p>
+                <p className="text-xs text-muted-foreground">{i18n.t("adminSecurity.photo.hint")}</p>
               </div>
             </CardContent>
           </Card>
@@ -417,7 +443,6 @@ export default function Profile() {
             <CardHeader>
               <CardTitle>Basic Information</CardTitle>
               <CardDescription>Your personal details used across the platform.</CardDescription>
-              <p className="text-xs text-muted-foreground">{i18n.t("adminSecurity.profile.savedNote")}</p>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -461,44 +486,12 @@ export default function Profile() {
                   placeholder="Tell us a bit about yourself..."
                   value={formData.bio}
                   onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                  maxLength={200}
+                  maxLength={PROFILE_LIMITS.bio}
                   disabled={profileLoading}
                 />
                 <p className="text-xs text-muted-foreground">
-                  {formData.bio.length}/200 characters
+                  {formData.bio.length}/{PROFILE_LIMITS.bio} characters
                 </p>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="dateOfBirth">Date of Birth</Label>
-                  <Input
-                    id="dateOfBirth"
-                    type="date"
-                    value={formData.dateOfBirth}
-                    onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
-                    disabled={profileLoading}
-                    // TODO: save dateOfBirth once UpdateAdminProfileInput supports it
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="gender">Gender</Label>
-                  {/* TODO: save gender once UpdateAdminProfileInput supports it */}
-                  <Select
-                    value={formData.gender}
-                    onValueChange={(val) => setFormData({ ...formData, gender: val })}
-                    disabled={profileLoading}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select…" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="male">Male</SelectItem>
-                      <SelectItem value="female">Female</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                      <SelectItem value="prefer-not">Prefer not to say</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
               </div>
             </CardContent>
           </Card>
@@ -548,37 +541,17 @@ export default function Profile() {
               <Separator />
               <div className="space-y-2">
                 <Label htmlFor="location">Location</Label>
-                {/* TODO: save location once UpdateAdminProfileInput supports it */}
                 <div className="relative">
                   <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="location"
                     className="pl-10"
+                    maxLength={PROFILE_LIMITS.location}
                     value={formData.location}
                     onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                     disabled={profileLoading}
                   />
                 </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="country">Country of Origin</Label>
-                {/* TODO: save countryOfOrigin once UpdateAdminProfileInput supports it */}
-                <Select
-                  value={formData.countryOfOrigin}
-                  onValueChange={(val) => setFormData({ ...formData, countryOfOrigin: val })}
-                  disabled={profileLoading}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select…" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ghana">Ghana</SelectItem>
-                    <SelectItem value="nigeria">Nigeria</SelectItem>
-                    <SelectItem value="kenya">Kenya</SelectItem>
-                    <SelectItem value="south-africa">South Africa</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
-                  </SelectContent>
-                </Select>
               </div>
             </CardContent>
           </Card>
@@ -590,45 +563,44 @@ export default function Profile() {
               <CardDescription>Connect your social media profiles.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {/* TODO: save website/linkedin/twitter once UpdateAdminProfileInput supports them */}
               <div className="space-y-2">
-                <Label htmlFor="website">Website</Label>
+                <Label htmlFor="websiteUrl">Website</Label>
                 <div className="relative">
                   <Globe className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
-                    id="website"
+                    id="websiteUrl"
                     className="pl-10"
-                    placeholder="https://yourwebsite.com"
-                    value={formData.website}
-                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                    placeholder="https://example.org"
+                    value={formData.websiteUrl}
+                    onChange={(e) => setFormData({ ...formData, websiteUrl: e.target.value })}
                     disabled={profileLoading}
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="linkedin">LinkedIn</Label>
+                <Label htmlFor="linkedinUrl">LinkedIn</Label>
                 <div className="relative">
                   <Linkedin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
-                    id="linkedin"
+                    id="linkedinUrl"
                     className="pl-10"
-                    placeholder="linkedin.com/in/username"
-                    value={formData.linkedin}
-                    onChange={(e) => setFormData({ ...formData, linkedin: e.target.value })}
+                    placeholder="https://www.linkedin.com/in/username"
+                    value={formData.linkedinUrl}
+                    onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
                     disabled={profileLoading}
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="twitter">Twitter / X</Label>
+                <Label htmlFor="xUrl">X</Label>
                 <div className="relative">
                   <Twitter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
-                    id="twitter"
+                    id="xUrl"
                     className="pl-10"
-                    placeholder="@username"
-                    value={formData.twitter}
-                    onChange={(e) => setFormData({ ...formData, twitter: e.target.value })}
+                    placeholder="https://x.com/username"
+                    value={formData.xUrl}
+                    onChange={(e) => setFormData({ ...formData, xUrl: e.target.value })}
                     disabled={profileLoading}
                   />
                 </div>
@@ -739,7 +711,9 @@ export default function Profile() {
           </Card>
 
           {/* Two-Factor Authentication (admin operations: app or email codes) */}
-          <AdminTwoFactorCard initialMethod={profile?.twoFactorMethod} onChanged={fetchProfile} />
+          <div id="two-factor" ref={twoFactorRef} className="scroll-mt-20">
+            <AdminTwoFactorCard initialMethod={profile?.twoFactorMethod} onChanged={fetchProfile} />
+          </div>
 
           {/* Active Sessions */}
           <Card>

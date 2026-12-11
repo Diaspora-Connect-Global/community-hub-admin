@@ -7,7 +7,13 @@ export interface AdminProfile {
   lastName?: string;
   email: string;
   phone?: string;
-  avatarUrl?: string;
+  /** A fresh, short-lived signed link (or empty). */
+  avatarUrl?: string | null;
+  bio?: string | null;
+  location?: string | null;
+  websiteUrl?: string | null;
+  linkedinUrl?: string | null;
+  xUrl?: string | null;
   twoFactorEnabled: boolean;
   /** "NONE" | "EMAIL" | "TOTP" */
   twoFactorMethod: string;
@@ -28,11 +34,18 @@ export interface AdminSession {
   isCurrent: boolean;
 }
 
+/** Absent = unchanged, "" = clear. */
 export interface UpdateAdminProfileInput {
   firstName?: string;
   lastName?: string;
   phone?: string;
-  avatarUrl?: string;
+  /** The key from requestAdminAvatarUploadUrl; "" removes the photo. */
+  avatarKey?: string;
+  bio?: string;
+  location?: string;
+  websiteUrl?: string;
+  linkedinUrl?: string;
+  xUrl?: string;
 }
 
 export interface UpdateNotificationPreferencesInput {
@@ -46,6 +59,7 @@ export interface UpdateNotificationPreferencesInput {
 export interface AdminAvatarUploadUrlResponse {
   uploadUrl: string;
   readUrl: string;
+  avatarKey: string;
 }
 
 export async function getCurrentAdmin(): Promise<AdminProfile> {
@@ -58,6 +72,11 @@ export async function getCurrentAdmin(): Promise<AdminProfile> {
         email
         phone
         avatarUrl
+        bio
+        location
+        websiteUrl
+        linkedinUrl
+        xUrl
         twoFactorEnabled
         twoFactorMethod
         notificationPreferences {
@@ -146,7 +165,7 @@ export async function updateAdminPassword(
   return data.updateAdminPassword;
 }
 
-/** Wave 1 backend: request a presigned upload URL for the admin's own avatar */
+/** A signed upload link for the admin's own photo (jpeg/png/webp, 5 MB). */
 export async function requestAdminAvatarUploadUrl(
   filename: string,
   contentType: string,
@@ -156,6 +175,7 @@ export async function requestAdminAvatarUploadUrl(
       requestAdminAvatarUploadUrl(filename: $filename, contentType: $contentType) {
         uploadUrl
         readUrl
+        avatarKey
       }
     }
   `;
