@@ -7,6 +7,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { TwoFactorRecommendationModal } from "@/components/TwoFactorRecommendationModal";
 import { graphqlErrorMessage } from "@/lib/graphqlErrors";
 import { PermissionGate } from "@/components/layout/PermissionGate";
 import { EventsOnlyGate } from "@/components/events/networking/EventsOnlyGate";
@@ -183,6 +184,7 @@ const App = () => (
                     </PermissionGate>
                     </EventsOnlyGate>
                   </AdminLayout>
+                  <TwoFactorRecommendationModal />
                 </ProtectedRoute>
               }
             />

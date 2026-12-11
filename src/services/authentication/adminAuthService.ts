@@ -25,6 +25,7 @@ import {
 import { safeServerMessage } from "@/lib/graphqlErrors";
 import { clearAllDrafts } from "@/lib/composerDraft";
 import { writeStoredActivity } from "@/lib/idleSessionChannel";
+import { clearTwoFactorReminderDismissal } from "@/lib/twoFactorReminder";
 
 // Extended JWT payload type — not exported; only used internally for exp/iat access.
 type DecodedJwt = AdminJwtClaims & { exp?: number; iat?: number };
@@ -163,6 +164,7 @@ async function finishSignIn(result: AdminLoginResponse): Promise<LoginResult> {
     };
   }
 
+  clearTwoFactorReminderDismissal(); // a new sign-in may be reminded again
   writeStoredActivity(Date.now()); // a fresh sign-in is activity (a stale value must not sign it straight out)
   setAuth({
     accessToken,

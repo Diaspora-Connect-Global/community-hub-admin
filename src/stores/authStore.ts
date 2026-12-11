@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import type { AdminUserInfo } from "@/services/graphql/authentication/adminLogin";
 import type { AdminJwtClaims } from "@/services/authentication/adminTokenClaims";
 import { onLocalSignOut } from "@/lib/idleSessionChannel";
+import { clearTwoFactorReminderDismissal } from "@/lib/twoFactorReminder";
 
 export const AUTH_STORAGE_KEY = "admin_auth";
 /** Key used to signal that auth should be persisted to localStorage (remember me). */
@@ -73,6 +74,7 @@ export const useAuthStore = create<AuthState & AuthActions>()(
         } catch {
           // ignore
         }
+        clearTwoFactorReminderDismissal();
         set(initialState);
         onLocalSignOut();
       },
