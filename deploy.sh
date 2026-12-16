@@ -33,7 +33,7 @@ say() { echo -e "\n▶ $*"; }
 
 # Fall back to the local .env key if none was passed in the environment.
 if [[ -z "$VITE_STRIPE_PUBLISHABLE_KEY" && -f "$SCRIPT_DIR/.env" ]]; then
-  VITE_STRIPE_PUBLISHABLE_KEY="$(grep -E '^VITE_STRIPE_PUBLISHABLE_KEY=' "$SCRIPT_DIR/.env" | head -1 | cut -d= -f2- | tr -d '\r"'"'"'')"
+  VITE_STRIPE_PUBLISHABLE_KEY="$(grep -m1 -E '^VITE_STRIPE_PUBLISHABLE_KEY=' "$SCRIPT_DIR/.env" | cut -d= -f2- | tr -d '\r"'"'"'')"
   [[ -n "$VITE_STRIPE_PUBLISHABLE_KEY" ]] && echo "Using VITE_STRIPE_PUBLISHABLE_KEY from .env"
 fi
 
