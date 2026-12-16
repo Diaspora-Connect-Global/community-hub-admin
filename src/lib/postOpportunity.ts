@@ -13,7 +13,7 @@ export type OppApplicationMethod = "IN_PLATFORM_FORM" | "EXTERNAL_LINK" | "EMAIL
 export type OppAudience = "PUBLIC" | "MEMBERS";
 
 export const OPP_TYPES: OppType[] = [
-  "EMPLOYMENT", "CONTRACT", "VOLUNTEER", "SCHOLARSHIP", "GRANT", "FELLOWSHIP", "PROGRAM", "INVESTMENT", "INITIATIVE",
+  "EMPLOYMENT", "INTERNSHIP", "CONTRACT", "VOLUNTEER", "SCHOLARSHIP", "GRANT", "FELLOWSHIP", "PROGRAM", "INVESTMENT", "INITIATIVE",
 ];
 export const OPP_CURRENCIES = ["GHS", "USD", "EUR", "GBP", "NGN", "KES"] as const;
 export const OPP_DELIVERY_MODES = ["REMOTE", "IN_PERSON", "HYBRID", "ONLINE"] as const;
@@ -21,6 +21,7 @@ export const OPP_COMMITMENTS = ["FULL_TIME", "PART_TIME", "CONTRACT", "ONE_TIME"
 
 const CATEGORY_BY_TYPE: Record<OppType, string> = {
   EMPLOYMENT: "EMPLOYMENT_CAREER",
+  INTERNSHIP: "EMPLOYMENT_CAREER",
   CONTRACT: "EMPLOYMENT_CAREER",
   SCHOLARSHIP: "EDUCATION_TRAINING",
   PROGRAM: "EDUCATION_TRAINING",
@@ -142,7 +143,7 @@ export function buildOpportunityInput(d: OpportunityDraft, ownerType: OppOwnerTy
   if (max !== null) input.compensationMax = max;
   if (min !== null || max !== null) {
     input.compensationCurrency = d.currency;
-    input.compensationType = "SALARY";
+    input.compensationType = d.type === "INTERNSHIP" ? "STIPEND" : "SALARY";
   }
   if (d.deadline) input.deadline = d.deadline;
   return input;

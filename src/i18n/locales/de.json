@@ -746,6 +746,7 @@
       "postedTitle": "Beitrag und Gelegenheit veröffentlicht",
       "postedDesc": "Bewerbungen erscheinen unter Gelegenheiten.",
       "type_EMPLOYMENT": "Anstellung",
+      "type_INTERNSHIP": "Praktikum",
       "type_CONTRACT": "Auftrag",
       "type_VOLUNTEER": "Ehrenamt",
       "type_SCHOLARSHIP": "Stipendium",

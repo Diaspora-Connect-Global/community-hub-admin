@@ -1250,6 +1250,7 @@
       "postedTitle": "Post and opportunity published",
       "postedDesc": "Applications will appear under Opportunities.",
       "type_EMPLOYMENT": "Employment",
+      "type_INTERNSHIP": "Internship",
       "type_CONTRACT": "Contract",
       "type_VOLUNTEER": "Volunteer",
       "type_SCHOLARSHIP": "Scholarship",

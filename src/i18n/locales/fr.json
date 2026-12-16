@@ -746,6 +746,7 @@
       "postedTitle": "Publication et opportunité publiées",
       "postedDesc": "Les candidatures apparaîtront dans Opportunités.",
       "type_EMPLOYMENT": "Emploi",
+      "type_INTERNSHIP": "Stage",
       "type_CONTRACT": "Contrat",
       "type_VOLUNTEER": "Bénévolat",
       "type_SCHOLARSHIP": "Bourse d'études",

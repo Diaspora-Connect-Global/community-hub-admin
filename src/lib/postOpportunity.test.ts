@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildOpportunityInput, defaultOpportunityDraft, majorToMinor, opportunityErrorKey,
+  buildOpportunityInput, categoryForType, defaultOpportunityDraft, OPP_TYPES, majorToMinor, opportunityErrorKey,
   parseOpportunityDraft, titleFromText, validateOpportunityDraft,
 } from "./postOpportunity";
 
@@ -10,6 +10,17 @@ describe("majorToMinor", () => {
   });
   it.each(["", "abc", "-1", "1.234", "1e5", "1.", ".5"])("rejects %j", (i) => {
     expect(majorToMinor(i)).toBeNull();
+  });
+});
+
+describe("internship", () => {
+  it("is offered right after employment, filed under Employment & Career, paid as a stipend", () => {
+    expect(OPP_TYPES.indexOf("INTERNSHIP")).toBe(OPP_TYPES.indexOf("EMPLOYMENT") + 1);
+    expect(categoryForType("INTERNSHIP")).toBe("EMPLOYMENT_CAREER");
+    const d = { ...defaultOpportunityDraft("Summer internship\nApply", "INTERNSHIP"), payMin: "300", currency: "USD" };
+    expect(buildOpportunityInput(d, "COMMUNITY", "c1")).toMatchObject({
+      type: "INTERNSHIP", category: "EMPLOYMENT_CAREER", compensationType: "STIPEND", compensationMin: 30000,
+    });
   });
 });
 

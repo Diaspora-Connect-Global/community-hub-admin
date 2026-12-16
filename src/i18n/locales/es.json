@@ -746,6 +746,7 @@
       "postedTitle": "Publicación y oportunidad publicadas",
       "postedDesc": "Las solicitudes aparecerán en Oportunidades.",
       "type_EMPLOYMENT": "Empleo",
+      "type_INTERNSHIP": "Prácticas",
       "type_CONTRACT": "Contrato",
       "type_VOLUNTEER": "Voluntariado",
       "type_SCHOLARSHIP": "Beca",

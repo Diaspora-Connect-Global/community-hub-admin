@@ -5,6 +5,7 @@
 
 export type OpportunityTypeEnum =
   | "EMPLOYMENT"
+  | "INTERNSHIP"
   | "SCHOLARSHIP"
   | "INVESTMENT"
   | "FELLOWSHIP"

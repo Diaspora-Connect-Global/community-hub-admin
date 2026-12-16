@@ -746,6 +746,7 @@
       "postedTitle": "Bericht en kans geplaatst",
       "postedDesc": "Aanvragen verschijnen onder Kansen.",
       "type_EMPLOYMENT": "Dienstverband",
+      "type_INTERNSHIP": "Stage",
       "type_CONTRACT": "Opdracht",
       "type_VOLUNTEER": "Vrijwilligerswerk",
       "type_SCHOLARSHIP": "Beurs",

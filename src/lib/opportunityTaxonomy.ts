@@ -54,7 +54,6 @@ export interface SubCategoryOption {
  */
 export const SUBCATEGORIES_BY_CATEGORY: Partial<Record<OpportunityCategoryEnum, SubCategoryOption[]>> = {
   EMPLOYMENT_CAREER: [
-    { value: "internships",               label: "Internships" },
     { value: "vocational-training",       label: "Apprenticeships / Vocational Training" },
     { value: "graduate-trainee-programs", label: "Graduate Trainee Programs" },
     { value: "career-fairs",              label: "Career Fairs" },
@@ -68,6 +67,27 @@ export const SUBCATEGORIES_BY_CATEGORY: Partial<Record<OpportunityCategoryEnum, 
   ],
 };
 
+/**
+ * Sub-categories that are no longer offered but may still be stored on older
+ * opportunities. Kept only so an edit can show them with a readable label.
+ */
+const RETIRED_SUBCATEGORY_LABELS: Record<string, string> = {
+  internships: "Internships (no longer offered)",
+};
+
+/**
+ * Options for an edit select: the offered sub-categories, plus the opportunity's
+ * stored value when it is no longer offered, so saving never silently clears it.
+ */
+export const getSubCategorySelectOptions = (
+  category: OpportunityCategoryEnum | undefined,
+  stored: string | undefined
+): SubCategoryOption[] => {
+  const options = getSubCategoryOptions(category);
+  if (!stored || options.some((o) => o.value === stored)) return options;
+  return [...options, { value: stored, label: RETIRED_SUBCATEGORY_LABELS[stored] ?? `${stored} (custom)` }];
+};
+
 export const getSubCategoryOptions = (
   category: OpportunityCategoryEnum | undefined
 ): SubCategoryOption[] => (category ? SUBCATEGORIES_BY_CATEGORY[category] ?? [] : []);
@@ -78,6 +98,7 @@ export const getSubCategoryOptions = (
  */
 export const defaultCategoryForType: Record<OpportunityTypeEnum, OpportunityCategoryEnum> = {
   EMPLOYMENT:  "EMPLOYMENT_CAREER",
+  INTERNSHIP:  "EMPLOYMENT_CAREER",
   CONTRACT:    "EMPLOYMENT_CAREER",
   SCHOLARSHIP: "EDUCATION_TRAINING",
   PROGRAM:     "EDUCATION_TRAINING",

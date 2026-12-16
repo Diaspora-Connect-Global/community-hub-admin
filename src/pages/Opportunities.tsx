@@ -78,6 +78,7 @@ import type {
 import {
   OPPORTUNITY_CATEGORIES,
   getSubCategoryOptions,
+  getSubCategorySelectOptions,
   defaultCategoryForType,
 } from "@/lib/opportunityTaxonomy";
 import { useMemberLabels } from "@/hooks/useMemberLabels";
@@ -86,6 +87,7 @@ import { graphqlErrorMessage } from "@/lib/graphqlErrors";
 // Map API type enum → UI label
 const TYPE_LABELS: Record<OpportunityTypeEnum, string> = {
   EMPLOYMENT:  "Employment",
+  INTERNSHIP:  "Internship",
   SCHOLARSHIP: "Scholarship",
   INVESTMENT:  "Investment",
   FELLOWSHIP:  "Fellowship",
@@ -98,6 +100,7 @@ const TYPE_LABELS: Record<OpportunityTypeEnum, string> = {
 
 const typeColors: Record<string, string> = {
   EMPLOYMENT:  "bg-blue-500/10 text-blue-400",
+  INTERNSHIP:  "bg-blue-500/10 text-blue-400",
   CONTRACT:    "bg-blue-500/10 text-blue-400",
   VOLUNTEER:   "bg-green-500/10 text-green-400",
   SCHOLARSHIP: "bg-purple-500/10 text-purple-400",
@@ -1115,7 +1118,7 @@ export default function Opportunities() {
               </div>
               <div className="space-y-2">
                 <Label>Sub-category</Label>
-                {getSubCategoryOptions(editForm.category).length > 0 ? (
+                {getSubCategorySelectOptions(editForm.category, editForm.subCategory).length > 0 ? (
                   <Select
                     value={editForm.subCategory || "__NONE__"}
                     onValueChange={(v) =>
@@ -1125,7 +1128,7 @@ export default function Opportunities() {
                     <SelectTrigger><SelectValue placeholder="Optional" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="__NONE__">None</SelectItem>
-                      {getSubCategoryOptions(editForm.category).map((s) => (
+                      {getSubCategorySelectOptions(editForm.category, editForm.subCategory).map((s) => (
                         <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
                       ))}
                     </SelectContent>
