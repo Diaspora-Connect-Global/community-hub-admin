@@ -549,7 +549,13 @@
       "readOnly": "Alleen de communitybeheerder kan beheerders toevoegen of hun rollen wijzigen.",
       "twoStepOn": "Twee stappen aan",
       "twoStepOff": "Twee stappen uit",
-      "resetTwoStep": "Verificatie in twee stappen resetten"
+      "resetTwoStep": "Verificatie in twee stappen resetten",
+      "roleTaken": "{{role}} (al toegewezen)",
+      "deactivateForm": {
+        "title": "Beheerder deactiveren",
+        "body": "{{email}} kan pas weer inloggen als u het account activeert. Is deze persoon nu ingelogd, dan vervalt de toegang binnen 15 minuten.",
+        "reason": "Reden"
+      }
     },
     "errors": {
       "loadRoles": "Rollen laden mislukt.",

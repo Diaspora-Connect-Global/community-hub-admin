@@ -1152,7 +1152,13 @@
       "readOnly": "Only the community admin can add admins or change their roles.",
       "twoStepOn": "Two-step on",
       "twoStepOff": "Two-step off",
-      "resetTwoStep": "Reset two-step verification"
+      "resetTwoStep": "Reset two-step verification",
+      "roleTaken": "{{role}} (already assigned)",
+      "deactivateForm": {
+        "title": "Deactivate admin",
+        "body": "{{email}} will not be able to sign in until you activate the account again. If they are signed in now, they lose access within 15 minutes.",
+        "reason": "Reason"
+      }
     },
     "errors": {
       "loadRoles": "Failed to load roles.",

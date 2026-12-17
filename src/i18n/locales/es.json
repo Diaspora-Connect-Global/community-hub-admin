@@ -549,7 +549,13 @@
       "readOnly": "Solo el administrador de la comunidad puede añadir administradores o cambiar sus roles.",
       "twoStepOn": "Dos pasos activado",
       "twoStepOff": "Dos pasos desactivado",
-      "resetTwoStep": "Restablecer la verificación en dos pasos"
+      "resetTwoStep": "Restablecer la verificación en dos pasos",
+      "roleTaken": "{{role}} (ya asignado)",
+      "deactivateForm": {
+        "title": "Desactivar admin",
+        "body": "{{email}} no podrá iniciar sesión hasta que vuelvas a activar la cuenta. Si tiene la sesión abierta ahora, pierde el acceso en un máximo de 15 minutos.",
+        "reason": "Motivo"
+      }
     },
     "errors": {
       "loadRoles": "Error al cargar los roles.",

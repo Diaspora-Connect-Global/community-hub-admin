@@ -53,8 +53,9 @@ import {
   type AdminRoleTypeOption,
 } from "@/constants/adminPermissions";
 import { useAuthStore } from "@/stores/authStore";
-import { filterAssignableRoleTypes } from "@/lib/adminAccess";
-import { COMMUNITY_ADMIN_ROLE, getNormalizedRoles } from "@/services/authentication/adminTokenClaims";
+import { filterGrantableRoleTypes } from "@/lib/adminAccess";
+import { COMMUNITY_ADMIN_ROLE, COMMUNITY_SCOPE, getNormalizedRoles } from "@/services/authentication/adminTokenClaims";
+import { DeactivateAdminDialog } from "@/pages/roles/DeactivateAdminDialog";
 import { ResetTwoFactorDialog } from "@/pages/roles/ResetTwoFactorDialog";
 import {
   listAdmins,
@@ -98,7 +99,7 @@ function assignmentRoleName(
 }
 
 /** True when the admin has at least one role scoped to this community. */
-function belongsToCommunity(admin: AdminAccount, communityId: string): boolean {
+function hasRoleHere(admin: AdminAccount, communityId: string): boolean {
   return admin.roles.some(
     (r) => r.scopeType === "COMMUNITY" && r.scopeId === communityId,
   );
@@ -130,13 +131,8 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
   const { t } = useTranslation();
   const authAdmin = useAuthStore((s) => s.admin);
   const claims = useAuthStore((s) => s.claims);
-  // No privilege escalation: only offer role types at or below the current
-  // admin's own highest-held role.
-  const assignableRoleTypes = filterAssignableRoleTypes(
-    COMMUNITY_ADMIN_TYPES,
-    claims,
-    authAdmin,
-  );
+  // Only roles the server lets this admin give: strictly below their own.
+  const roleTypes = filterGrantableRoleTypes(COMMUNITY_ADMIN_TYPES, claims, authAdmin);
 
   const [admins, setAdmins] = useState<AdminAccount[]>([]);
   const [loading, setLoading] = useState(true);
@@ -149,6 +145,7 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
   const [createOpen, setCreateOpen] = useState(false);
   const [assignTarget, setAssignTarget] = useState<AdminAccount | null>(null);
   const [resetTarget, setResetTarget] = useState<AdminAccount | null>(null);
+  const [deactivateTarget, setDeactivateTarget] = useState<AdminAccount | null>(null);
 
   // Only a signed-in community owner may reset another admin's two-step verification
   // (the server re-checks); never one's own row.
@@ -162,6 +159,11 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
   // assignments.
   const [roleDefs, setRoleDefs] = useState<RoleDefinition[]>([]);
   const customRoles = useMemo(() => roleDefs.filter((r) => !r.isSystem), [roleDefs]);
+  const taken = takenBuiltInRoles(admins, communityId);
+
+  // The server limits this community's own admins to its list, so an admin in it
+  // with no role left is one of theirs. The platform team gets everybody's.
+  const listIsOurs = claims?.scopeType === COMMUNITY_SCOPE && claims?.scopeId === communityId;
 
   const fetchAdmins = async () => {
     if (!communityId) {
@@ -172,8 +174,8 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
     setError(null);
     try {
       const res = await listAdmins({ limit: 100 });
-      const scoped = (res.admins ?? []).filter((a) =>
-        belongsToCommunity(a, communityId),
+      const scoped = (res.admins ?? []).filter(
+        (a) => hasRoleHere(a, communityId) || (listIsOurs && a.roles.length === 0),
       );
       setAdmins(scoped);
     } catch (err) {
@@ -223,6 +225,9 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
     }
   };
 
+  const patchAdmin = (adminId: string, patch: Partial<AdminAccount>) =>
+    setAdmins((prev) => prev.map((a) => (a.id === adminId ? { ...a, ...patch } : a)));
+
   const handleLookup = async () => {
     const id = lookupId.trim();
     if (!id) return;
@@ -248,6 +253,7 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
       const res = await revokeAdminRole(assignmentId);
       if (res.success) {
         toast.success(safeServerMessage(res.message, t("rolesAdmins.admins.roleRevoked")));
+        patchAdmin(admin.id, { roles: admin.roles.filter((r) => r.id !== assignmentId) });
         await refreshAdmin(admin.id);
       } else {
         toast.error(safeServerMessage(res.message, t("rolesAdmins.errors.revoke")));
@@ -259,14 +265,13 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
     }
   };
 
-  const handleToggleStatus = async (admin: AdminAccount) => {
-    const nextStatus = admin.status?.toLowerCase() === "active" ? "inactive" : "active";
+  const handleActivate = async (admin: AdminAccount) => {
     setRowBusy(admin.id);
     try {
-      const res = await updateAdminStatus({ adminId: admin.id, status: nextStatus });
+      const res = await updateAdminStatus({ adminId: admin.id, status: "ACTIVE" });
       if (res.success) {
-        toast.success(safeServerMessage(res.message, t("rolesAdmins.admins.statusUpdated")));
-        await refreshAdmin(admin.id);
+        toast.success(t("rolesAdmins.admins.statusUpdated"));
+        patchAdmin(admin.id, { status: "ACTIVE" });
       } else {
         toast.error(safeServerMessage(res.message, t("rolesAdmins.errors.status")));
       }
@@ -374,11 +379,13 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary">
-                        {isCustomRoleOnly(communityRoles)
-                          ? t("rolesAdmins.admins.customRoleType")
-                          : roleTypeLabel(admin.adminType)}
-                      </Badge>
+                      {admin.roles.length > 0 && (
+                        <Badge variant="secondary">
+                          {isCustomRoleOnly(communityRoles)
+                            ? t("rolesAdmins.admins.customRoleType")
+                            : roleTypeLabel(admin.adminType)}
+                        </Badge>
+                      )}
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-wrap gap-1.5">
@@ -460,9 +467,9 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
                             {t("rolesAdmins.admins.assignRole")}
                           </DropdownMenuItem>
                           )}
-                          {canManageAccounts && (
+                          {canManageAccounts && admin.id !== ownId && (
                           <DropdownMenuItem
-                            onClick={() => handleToggleStatus(admin)}
+                            onClick={() => (isActive ? setDeactivateTarget(admin) : void handleActivate(admin))}
                             className="text-foreground"
                           >
                             <UserCog className="h-4 w-4 mr-2" />
@@ -487,9 +494,18 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
         open={createOpen}
         onOpenChange={setCreateOpen}
         communityId={communityId}
-        roleTypes={assignableRoleTypes}
+        roleTypes={roleTypes}
         customRoles={customRoles}
+        taken={taken}
         onCreated={(admin) => setAdmins((prev) => upsertAdmin(prev, admin))}
+      />
+
+      <DeactivateAdminDialog
+        target={deactivateTarget}
+        onOpenChange={(open) => {
+          if (!open) setDeactivateTarget(null);
+        }}
+        onDeactivated={(adminId) => patchAdmin(adminId, { status: "SUSPENDED" })}
       />
 
       <ResetTwoFactorDialog
@@ -498,7 +514,7 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
           if (!open) setResetTarget(null);
         }}
         onReset={(adminId, method) => {
-          setAdmins((prev) => prev.map((a) => (a.id === adminId ? { ...a, twoFactorMethod: method } : a)));
+          patchAdmin(adminId, { twoFactorMethod: method });
           toast.success(t("adminSecurity.reset.done"));
         }}
       />
@@ -506,8 +522,9 @@ export function AdminsTab({ communityId, canManageAccounts = true }: AdminsTabPr
       <AssignRoleDialog
         admin={assignTarget}
         communityId={communityId}
-        roleTypes={assignableRoleTypes}
+        roleTypes={roleTypes}
         customRoles={customRoles}
+        taken={taken}
         onOpenChange={(open) => {
           if (!open) setAssignTarget(null);
         }}
@@ -534,12 +551,39 @@ export function isAdminPasswordLongEnough(password: string): boolean {
   return password.length >= ADMIN_PASSWORD_MIN_LENGTH;
 }
 
-/** The first offered role: a built-in type when there is one, else a custom role. */
-function defaultRoleSelection(roleTypes: AdminRoleTypeOption[], customRoles: RoleDefinition[]): string {
-  if (roleTypes[0]) return `${BUILTIN_PREFIX}${roleTypes[0].value}`;
-  if (customRoles[0]) return `${CUSTOM_PREFIX}${customRoles[0].id}`;
-  return "";
+/** Picker value of a role assignment. */
+const assignmentValue = (r: AdminRoleAssignment) =>
+  r.roleDefinitionId ? `${CUSTOM_PREFIX}${r.roleDefinitionId}` : `${BUILTIN_PREFIX}${r.roleType}`;
+
+/** Picker values of the roles `admin` already holds here; the server refuses them a second time. */
+function heldRoleValues(admin: AdminAccount | null, scopeId: string): Set<string> {
+  return new Set(
+    (admin?.roles ?? [])
+      .filter((r) => r.scopeType === "COMMUNITY" && r.scopeId === scopeId)
+      .map(assignmentValue),
+  );
 }
+
+/** Built-in roles somebody here already has: the server allows one holder each. */
+function takenBuiltInRoles(admins: AdminAccount[], scopeId: string): Set<string> {
+  return new Set(
+    admins.flatMap((a) => [...heldRoleValues(a, scopeId)]).filter((v) => v.startsWith(BUILTIN_PREFIX)),
+  );
+}
+
+/** Picker values that can be chosen, built-in roles first. */
+function selectableRoles(
+  roleTypes: AdminRoleTypeOption[],
+  customRoles: RoleDefinition[],
+  unavailable: ReadonlySet<string>,
+): string[] {
+  return [
+    ...roleTypes.map((r) => `${BUILTIN_PREFIX}${r.value}`),
+    ...customRoles.map((r) => `${CUSTOM_PREFIX}${r.id}`),
+  ].filter((v) => !unavailable.has(v));
+}
+
+const NONE: ReadonlySet<string> = new Set();
 
 /**
  * The createAdmin input for a picker selection. A custom role sends its
@@ -568,9 +612,15 @@ export function buildCreateAdminInput(params: {
 function RoleOptions({
   roleTypes,
   customRoles,
+  taken,
+  held = NONE,
 }: {
   roleTypes: AdminRoleTypeOption[];
   customRoles: RoleDefinition[];
+  /** Built-in roles somebody already holds: shown as such, not selectable. */
+  taken: ReadonlySet<string>;
+  /** Roles the admin already has: shown, not selectable. */
+  held?: ReadonlySet<string>;
 }) {
   const { t } = useTranslation();
   return (
@@ -578,18 +628,25 @@ function RoleOptions({
       {roleTypes.length > 0 && (
         <SelectGroup>
           <SelectLabel>{t("rolesAdmins.admins.roleGroups.builtIn")}</SelectLabel>
-          {roleTypes.map((r) => (
-            <SelectItem key={`${BUILTIN_PREFIX}${r.value}`} value={`${BUILTIN_PREFIX}${r.value}`}>
-              {r.label}
-            </SelectItem>
-          ))}
+          {roleTypes.map((r) => {
+            const value = `${BUILTIN_PREFIX}${r.value}`;
+            return (
+              <SelectItem key={value} value={value} disabled={taken.has(value) || held.has(value)}>
+                {taken.has(value) ? t("rolesAdmins.admins.roleTaken", { role: r.label }) : r.label}
+              </SelectItem>
+            );
+          })}
         </SelectGroup>
       )}
       {customRoles.length > 0 && (
         <SelectGroup>
           <SelectLabel>{t("rolesAdmins.admins.roleGroups.custom")}</SelectLabel>
           {customRoles.map((r) => (
-            <SelectItem key={`${CUSTOM_PREFIX}${r.id}`} value={`${CUSTOM_PREFIX}${r.id}`}>
+            <SelectItem
+              key={`${CUSTOM_PREFIX}${r.id}`}
+              value={`${CUSTOM_PREFIX}${r.id}`}
+              disabled={held.has(`${CUSTOM_PREFIX}${r.id}`)}
+            >
               {r.name}
             </SelectItem>
           ))}
@@ -606,6 +663,8 @@ interface CreateAdminDialogProps {
   roleTypes: AdminRoleTypeOption[];
   /** This community's custom (non-system) role definitions. */
   customRoles: RoleDefinition[];
+  /** Built-in roles somebody here already holds (picker values). */
+  taken?: ReadonlySet<string>;
   onCreated: (admin: AdminAccount) => void;
 }
 
@@ -615,12 +674,16 @@ export function CreateAdminDialog({
   communityId,
   roleTypes,
   customRoles,
+  taken = NONE,
   onCreated,
 }: CreateAdminDialogProps) {
   const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [selection, setSelection] = useState(() => defaultRoleSelection(roleTypes, customRoles));
+  // The picked role, else the first one that can be given (roles may load after the dialog opens).
+  const [picked, setPicked] = useState("");
+  const offered = selectableRoles(roleTypes, customRoles, taken);
+  const selection = offered.includes(picked) ? picked : (offered[0] ?? "");
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -630,17 +693,9 @@ export function CreateAdminDialog({
     if (!open) return;
     setEmail("");
     setPassword("");
-    setSelection(defaultRoleSelection(roleTypes, customRoles));
+    setPicked("");
     setFormError(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
-
-  // Roles that arrive after the dialog opened still give it a default.
-  useEffect(() => {
-    if (open && !selection) setSelection(defaultRoleSelection(roleTypes, customRoles));
-  }, [open, selection, roleTypes, customRoles]);
-
-  const hasRoles = roleTypes.length > 0 || customRoles.length > 0;
 
   const handleSubmit = async () => {
     if (!email.trim()) {
@@ -716,12 +771,12 @@ export function CreateAdminDialog({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="admin-role">{t("rolesAdmins.admins.form.type")}</Label>
-            <Select value={selection} onValueChange={setSelection}>
+            <Select value={selection} onValueChange={setPicked}>
               <SelectTrigger id="admin-role">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <RoleOptions roleTypes={roleTypes} customRoles={customRoles} />
+                <RoleOptions roleTypes={roleTypes} customRoles={customRoles} taken={taken} />
               </SelectContent>
             </Select>
             {customRoles.length === 0 && (
@@ -750,7 +805,7 @@ export function CreateAdminDialog({
           <Button
             type="button"
             onClick={handleSubmit}
-            disabled={saving || !hasRoles}
+            disabled={saving || !selection}
           >
             {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
             {t("rolesAdmins.admins.form.submit")}
@@ -766,31 +821,32 @@ interface AssignRoleDialogProps {
   communityId: string;
   roleTypes: AdminRoleTypeOption[];
   customRoles: RoleDefinition[];
+  /** Built-in roles somebody here already holds (picker values). */
+  taken?: ReadonlySet<string>;
   onOpenChange: (open: boolean) => void;
   onAssigned: (adminId: string) => void;
 }
 
-function AssignRoleDialog({
+export function AssignRoleDialog({
   admin,
   communityId,
   roleTypes,
   customRoles,
+  taken = NONE,
   onOpenChange,
   onAssigned,
 }: AssignRoleDialogProps) {
   const { t } = useTranslation();
-  const defaultValue = roleTypes[0]
-    ? `${BUILTIN_PREFIX}${roleTypes[0].value}`
-    : customRoles[0]
-      ? `${CUSTOM_PREFIX}${customRoles[0].id}`
-      : "";
-  const [selection, setSelection] = useState(defaultValue);
+  const held = heldRoleValues(admin, communityId);
+  const offered = selectableRoles(roleTypes, customRoles, new Set([...held, ...taken]));
+  // The picked value, else the first role that can be given to this admin.
+  const [picked, setPicked] = useState("");
+  const selection = offered.includes(picked) ? picked : (offered[0] ?? "");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (admin) setSelection(defaultValue);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [admin, roleTypes, customRoles]);
+    setPicked("");
+  }, [admin]);
 
   const handleSubmit = async () => {
     if (!admin || !selection) return;
@@ -820,8 +876,6 @@ function AssignRoleDialog({
     }
   };
 
-  const hasRoles = roleTypes.length > 0 || customRoles.length > 0;
-
   return (
     <Dialog open={!!admin} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
@@ -836,12 +890,12 @@ function AssignRoleDialog({
 
         <div className="space-y-1.5 py-2">
           <Label>{t("rolesAdmins.admins.assignForm.role")}</Label>
-          <Select value={selection} onValueChange={setSelection}>
+          <Select value={selection} onValueChange={setPicked}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <RoleOptions roleTypes={roleTypes} customRoles={customRoles} />
+              <RoleOptions roleTypes={roleTypes} customRoles={customRoles} taken={taken} held={held} />
             </SelectContent>
           </Select>
         </div>
@@ -858,7 +912,7 @@ function AssignRoleDialog({
           <Button
             type="button"
             onClick={handleSubmit}
-            disabled={saving || !hasRoles}
+            disabled={saving || !selection}
           >
             {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
             {t("rolesAdmins.admins.assignForm.submit")}

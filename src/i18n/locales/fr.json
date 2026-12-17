@@ -549,7 +549,13 @@
       "readOnly": "Seul l’admin de la communauté peut ajouter des admins ou changer leurs rôles.",
       "twoStepOn": "Deux étapes activée",
       "twoStepOff": "Deux étapes désactivée",
-      "resetTwoStep": "Réinitialiser la vérification en deux étapes"
+      "resetTwoStep": "Réinitialiser la vérification en deux étapes",
+      "roleTaken": "{{role}} (déjà attribué)",
+      "deactivateForm": {
+        "title": "Désactiver l'admin",
+        "body": "{{email}} ne pourra plus se connecter tant que vous n'aurez pas réactivé le compte. Si cette personne est connectée en ce moment, elle perd l'accès dans les 15 minutes.",
+        "reason": "Motif"
+      }
     },
     "errors": {
       "loadRoles": "Échec du chargement des rôles.",

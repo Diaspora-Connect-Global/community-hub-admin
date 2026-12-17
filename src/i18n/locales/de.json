@@ -549,7 +549,13 @@
       "readOnly": "Nur der Community-Admin kann Admins hinzufügen oder ihre Rollen ändern.",
       "twoStepOn": "Zwei-Schritt an",
       "twoStepOff": "Zwei-Schritt aus",
-      "resetTwoStep": "Zwei-Schritt-Bestätigung zurücksetzen"
+      "resetTwoStep": "Zwei-Schritt-Bestätigung zurücksetzen",
+      "roleTaken": "{{role}} (bereits vergeben)",
+      "deactivateForm": {
+        "title": "Admin deaktivieren",
+        "body": "{{email}} kann sich erst wieder anmelden, wenn Sie das Konto aktivieren. Ist die Person gerade angemeldet, verliert sie den Zugriff innerhalb von 15 Minuten.",
+        "reason": "Grund"
+      }
     },
     "errors": {
       "loadRoles": "Rollen konnten nicht geladen werden.",

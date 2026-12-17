@@ -95,3 +95,17 @@ export function filterAssignableRoleTypes<T extends { value: string }>(
     return rank <= maxRank;
   });
 }
+
+/**
+ * Built-in roles the current admin can give through "Assign role". The server
+ * (admin-service `canAssignRole`) refuses a role equal to the giver's own, so
+ * only strictly lower ones are offered.
+ */
+export function filterGrantableRoleTypes<T extends { value: string }>(
+  options: readonly T[],
+  claims: AdminJwtClaims | null,
+  admin: AdminUserInfo | null,
+): T[] {
+  const ownRank = getAdminMaxRoleRank(claims, admin);
+  return filterAssignableRoleTypes(options, claims, admin).filter((o) => ROLE_RANK[o.value] < ownRank);
+}
